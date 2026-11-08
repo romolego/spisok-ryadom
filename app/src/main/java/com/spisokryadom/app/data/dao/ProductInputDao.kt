@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
     @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun settings(value:ProductInputSettings)
     @Query("SELECT * FROM product_default_departments WHERE productId=:id") suspend fun department(id:Long):ProductDefaultDepartment?
     @Query("SELECT * FROM product_default_departments") suspend fun departments():List<ProductDefaultDepartment>
-    @Query("SELECT * FROM product_default_departments") fun observeDepartments():Flow<List<ProductDefaultDepartment>>
     @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun department(value:ProductDefaultDepartment)
     @Query("SELECT * FROM bulk_purchase_runs") suspend fun runs():List<BulkPurchaseRun>
     @Query("DELETE FROM product_input_settings") suspend fun clearSettings()

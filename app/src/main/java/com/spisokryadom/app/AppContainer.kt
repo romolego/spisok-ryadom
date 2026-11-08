@@ -41,6 +41,6 @@ class AppContainer(context: Context) {
 
     val batchRepository = com.spisokryadom.app.data.repository.BatchRepository(database,productRepository,shoppingListRepository,catalogueEdits)
 
-    val backupManager = BackupManager(context,database)
+    val backupManager = BackupManager(context,database,catalogueEdits=catalogueEdits)
     val resetRepository=com.spisokryadom.app.data.repository.ResetRepository(context.applicationContext,database,catalogueEdits)
 }

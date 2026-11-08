@@ -77,7 +77,7 @@ fun ShopCardScreen(
         if (state.isDeleted) onNavigateBack()
     }
 
-    var showAddDepartmentDialog by remember { mutableStateOf(false) }
+    var showAddDepartmentDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showConvertConfirm by remember { mutableStateOf(false) }
     var conversionKind by rememberSaveable{mutableStateOf(com.spisokryadom.app.data.entity.VenueKinds.MARKET)}
@@ -93,7 +93,7 @@ fun ShopCardScreen(
         }
     }
     var isPlaceEditing by rememberSaveable { mutableStateOf(false) }
-    var isDepartmentsEditing by remember { mutableStateOf(false) }
+    var isDepartmentsEditing by rememberSaveable { mutableStateOf(false) }
 
     var resetDepartmentOrder by remember{mutableStateOf(false)}
     if(resetDepartmentOrder)com.spisokryadom.app.ui.components.ConfirmDialog("Сортировать по алфавиту?","Текущий порядок групп магазина будет сброшен.",{if(state.isNew)viewModel.sortPendingDepartmentsAlphabetically()else viewModel.sortDepartmentsAlphabetically();resetDepartmentOrder=false},{resetDepartmentOrder=false})
@@ -188,7 +188,7 @@ fun ShopCardScreen(
             }
 
             com.spisokryadom.app.ui.components.ProductPhotos(state.photos,!state.isSaving&&!state.isPhotoBusy,viewModel::updatePhotos,viewModel::updatePhotoBusy,
-                directory="shop_photos",photoTitle="Фото магазина",toolbar={gallery,camera->
+                directory="shop_photos",photoTitle="Фото магазина",ownerKey="$shopId:${state.cityId}",toolbar={gallery,camera->
                     Text("Фотографии магазина",Modifier.weight(1f),style=MaterialTheme.typography.titleSmall)
                     IconButton(onClick=gallery,enabled=!state.isPhotoBusy&&state.photos.size<5){Icon(Icons.Filled.PhotoLibrary,"Выбрать фото магазина")}
                     IconButton(onClick=camera,enabled=!state.isPhotoBusy&&state.photos.size<5){Icon(Icons.Filled.PhotoCamera,"Камера магазина")}

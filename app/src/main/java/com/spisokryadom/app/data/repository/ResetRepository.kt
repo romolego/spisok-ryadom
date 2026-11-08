@@ -33,6 +33,7 @@ class ResetRepository(private val context:Context,private val db:AppDatabase,pri
   }}
   if(mode!=ResetMode.BUILT_INS){ProductEditorTransactions.generation.incrementAndGet();DatabaseRevision.invalidate(context)}
   if(mode==ResetMode.APPLICATION){
+   com.spisokryadom.app.util.SavedPhotoDrafts.invalidate(context)
    listOf("shopping_list_prefs","product_db_prefs","location_prefs","product_card_drafts","bulk_product_draft","spisok_ryadom_prefs","drafts").forEach{name->
     val prefs=context.getSharedPreferences(name,0);val edit=prefs.edit();prefs.all.keys.forEach{edit.remove(it)};check(edit.commit())
    }

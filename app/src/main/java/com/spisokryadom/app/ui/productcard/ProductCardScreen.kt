@@ -302,6 +302,7 @@ fun ProductCardScreen(
                 onSelect={viewModel.updateDefaultDepartment(it?.id)},modifier=Modifier.fillMaxWidth(),
                 itemIcon={it.iconKey},itemAccent={it.accent},itemFavorite={it.isFavorite},favoriteOrder={it.favoriteOrder},alphabetical=true)
             com.spisokryadom.app.ui.components.ProductPhotos(state.photos,!state.isPhotoBusy&&!state.isSaving,viewModel::updatePhotos,viewModel::photoBusy,
+                ownerKey=viewModel.photoOwnerKey,
                 beforePhotos={if(!state.isTemporary)ProductVariantsBar(state,viewModel)},
                 toolbar={gallery,camera->
                     com.spisokryadom.app.ui.components.FavoriteToggle(state.isFavorite,{leaveName();viewModel.favorite(it)},enabled=!state.isSaving&&!state.isPhotoBusy)

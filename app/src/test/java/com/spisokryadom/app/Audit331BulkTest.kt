@@ -115,6 +115,15 @@ class Audit331BulkTest {
         assertEquals(2.0,runBlocking{db.shoppingListEntryDao().getAllSync().single().quantity},0.0)
     }
 
+    @Test fun backWithoutNewTextDoesNotKeepAnAlreadyCommittedBatch(){
+        val (fresh,committedId)=committedQueueAwaitingRecovery()
+        fresh.back();releaseQuery.countDown()
+        waitFor{fresh.state.value.queue.none{it.id==committedId}}
+        assertTrue(fresh.state.value.queue.isEmpty());assertEquals("",fresh.state.value.text)
+        assertTrue(fresh.state.value.rows.isEmpty());assertFalse(fresh.state.value.preview)
+        assertEquals(2.0,runBlocking{db.shoppingListEntryDao().getAllSync().single().quantity},0.0)
+    }
+
     @Test fun finishingZeroWithKeyboardRemovesTheLastRowWithoutWriting(){
         runBlocking{db.productDao().insert(ProductEntity(name="Лук"))}
         val vm=model()
@@ -142,5 +151,34 @@ class Audit331BulkTest {
         val entry=runBlocking{db.shoppingListEntryDao().getAllSync().single()}
         assertEquals(.5,entry.quantity,0.0)
         assertEquals("Морковь",runBlocking{db.productDao().getById(entry.productId)!!.name})
+    }
+
+    @Test fun movingFocusFromZeroRemovesThatRowAndKeepsTheOtherEditorUsable(){
+        runBlocking{db.productDao().insert(ProductEntity(name="Лук"));db.productDao().insert(ProductEntity(name="Морковь"))}
+        val vm=model()
+        ui.setContent{SpisokRyadomTheme{BulkProductSheet(null,null,{}, {},vm)}}
+        ui.onNodeWithTag("bulk-input").performTextInput("Лук, Морковь")
+        ui.onNodeWithTag("bulk-confirm").performClick();waitFor{vm.state.value.preview&&!vm.state.value.busy}
+        ui.onNodeWithTag("bulk-quantity-0").performTextReplacement("0")
+        ui.onNodeWithTag("bulk-quantity-1").performScrollTo().performTextReplacement("2")
+        ui.onNodeWithTag("bulk-row-0").assertDoesNotExist()
+        ui.onNodeWithTag("bulk-quantity-1").assertTextEquals("2")
+        assertEquals(listOf(1),vm.state.value.rows.map{it.key})
+        assertTrue(runBlocking{db.shoppingListEntryDao().getAllSync().isEmpty()})
+    }
+
+    @Test fun plusFromRawZeroMeansOneAndMinusFromZeroStillRemoves(){
+        runBlocking{db.productDao().insert(ProductEntity(name="Лук"))}
+        val vm=model()
+        ui.setContent{SpisokRyadomTheme{BulkProductSheet(null,null,{}, {},vm)}}
+        ui.onNodeWithTag("bulk-input").performTextInput("Лук")
+        ui.onNodeWithTag("bulk-confirm").performClick();waitFor{vm.state.value.preview&&!vm.state.value.busy}
+        ui.onNodeWithTag("bulk-quantity-0").performTextReplacement("0")
+        ui.onNodeWithContentDescription("Увеличить: Лук").performClick()
+        ui.onNodeWithTag("bulk-quantity-0").assertTextEquals("1")
+        ui.onNodeWithTag("bulk-quantity-0").performTextReplacement("0")
+        ui.onNodeWithContentDescription("Уменьшить: Лук").performClick()
+        ui.onNodeWithTag("bulk-input").assertTextEquals("")
+        assertTrue(vm.state.value.rows.isEmpty());assertTrue(runBlocking{db.shoppingListEntryDao().getAllSync().isEmpty()})
     }
 }

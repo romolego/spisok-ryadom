@@ -41,7 +41,7 @@ fun BulkProductSheet(shopId:Long?,branchId:Long?,onDismiss:()->Unit,onAdded:()->
             if(!choosing){
                 TextButton(onClick={focus.clearFocus();viewModel.enqueue()},enabled=!state.busy&&state.text.isNotBlank(),modifier=Modifier.testTag("bulk-enqueue")){Text("В очередь")}
                 Button(onClick={focus.clearFocus();if(state.preview)viewModel.add(shopId,branchId)else viewModel.prepare()},
-                    enabled=!state.busy&&(if(state.preview)state.rows.isNotEmpty()&&state.rows.all{it.resolved&&Quantities.parse(it.quantity)!=null&&it.name.isNotBlank()}else state.text.isNotBlank()),
+                    enabled=!state.busy&&(if(state.preview)state.rows.isNotEmpty()&&state.rows.all{it.resolved&&(Quantities.parse(it.quantity)!=null||it.quantity.trim().replace(',','.').toDoubleOrNull()==0.0)&&it.name.isNotBlank()}else state.text.isNotBlank()),
                     modifier=Modifier.testTag("bulk-confirm")){
                     Text(if(state.busy)"Подождите…"else if(state.preview)"Добавить все"else "Проверить")
                 }
@@ -141,5 +141,6 @@ fun BulkProductSheet(shopId:Long?,branchId:Long?,onDismiss:()->Unit,onAdded:()->
 private fun BulkQuantity(row:com.spisokryadom.app.data.repository.BulkProductRow,vm:BulkProductViewModel,enabled:Boolean){
     PurchaseQuantityStepper(row.quantity,false,true,{vm.step(row.key,-1)},{vm.step(row.key,1)},enabled,
         decreaseLabel="Уменьшить: ${row.source}",increaseLabel="Увеличить: ${row.source}",
-        onTextChange={vm.quantity(row.key,it)},inputModifier=Modifier.testTag("bulk-quantity-${row.key}"))
+        onTextChange={vm.editQuantity(row.key,it)},inputModifier=Modifier.testTag("bulk-quantity-${row.key}"),
+        onEditingFinished={vm.finishQuantity(row.key)})
 }

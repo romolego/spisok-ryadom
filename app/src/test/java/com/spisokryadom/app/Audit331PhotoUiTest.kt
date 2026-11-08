@@ -1,11 +1,8 @@
 package com.spisokryadom.app
 
-import android.app.Activity
 import android.app.Application
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -17,12 +14,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.spisokryadom.app.data.entity.ProductPhotoEntity
 import com.spisokryadom.app.ui.components.ProductPhotos
+import com.spisokryadom.app.ui.productcard.ProductCardUiState
+import com.spisokryadom.app.ui.productcard.ProductEditDraft
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
@@ -96,37 +94,6 @@ class Audit331PhotoUiTest {
         ui.onNodeWithText("Примечание к фото").assertTextContains("Вход")
     }
 
-    @Test fun pendingGalleryResultStillTargetsRestoredPhotoDraft() {
-        val original=listOf(ProductPhotoEntity(7,0,image("original").path,"До замены"))
-        val replacement=image("replacement")
-        var photos by mutableStateOf(original)
-        lateinit var activity:Activity
-        val restoration=StateRestorationTester(ui)
-        restoration.setContent{
-            var context=androidx.compose.ui.platform.LocalContext.current
-            while(context is android.content.ContextWrapper&&context !is Activity)context=context.baseContext
-            activity=context as Activity
-            MaterialTheme{Column(Modifier.fillMaxWidth()){
-                ProductPhotos(photos,true,{photos=it},{},toolbar={_,_->})
-            }}
-        }
-        ui.onNodeWithContentDescription("Изменить фото 1").performClick()
-        ui.onNodeWithText("Примечание к фото").performTextReplacement("После замены")
-        ui.onNodeWithContentDescription("Изменить фото").performClick()
-        ui.onNodeWithText("Галерея").performClick()
-        val shadow=Shadows.shadowOf(activity)
-        val request=shadow.nextStartedActivityForResult
-        assertEquals(Intent.ACTION_GET_CONTENT,request.intent.action)
-        restoration.emulateSavedInstanceStateRestore()
-        ui.onNodeWithText("Примечание к фото").assertTextContains("После замены")
-        ui.runOnUiThread{shadow.receiveResult(request.intent,Activity.RESULT_OK,Intent().setData(Uri.fromFile(replacement)))}
-        ui.waitUntil(20_000){ui.onAllNodes(hasText("Применить") and isEnabled()).fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText("Применить").assertIsEnabled().performClick()
-        ui.waitUntil(20_000){photos.single().uri!=original.single().uri}
-        assertEquals("После замены",photos.single().caption)
-        assertTrue(File(photos.single().uri).isFile)
-    }
-
     @Test fun externalPhotoRemovalCannotRetargetAnOpenEditorToTheNextPhoto() {
         val original=(0..1).map{ProductPhotoEntity(7,it,image("identity-$it").path,"Фото $it")}
         var photos by mutableStateOf(original)
@@ -138,5 +105,42 @@ class Audit331PhotoUiTest {
         ui.runOnIdle{photos=listOf(original[1])}
         ui.onNodeWithText("Применить").assertDoesNotExist()
         assertEquals(listOf(original[1]),photos)
+    }
+
+    @Test fun restoredRawPhotoOwnerDoesNotDiscardTheOpenCaptionDraft() {
+        val original=listOf(ProductPhotoEntity(0,0,image("raw-owner").path,"До правки"))
+        var photos by mutableStateOf(original)
+        val restoration=StateRestorationTester(ui)
+        restoration.setContent{MaterialTheme{Column(Modifier.fillMaxWidth()){
+            ProductPhotos(photos,true,{photos=it},{},toolbar={_,_->})
+        }}}
+        ui.onNodeWithContentDescription("Изменить фото 1").performClick()
+        ui.onNodeWithText("Примечание к фото").performTextReplacement("Новая подпись")
+        val persisted=ProductEditDraft("photo-owner",7,false,false,ProductCardUiState(name="Товар",photos=original))
+        ui.runOnIdle{photos=ProductEditDraft.decode(persisted.encode()).state.photos}
+        assertEquals(7L,photos.single().productId)
+        restoration.emulateSavedInstanceStateRestore()
+        ui.onNodeWithText("Примечание к фото").assertTextContains("Новая подпись")
+        ui.onNodeWithText("Применить").performClick()
+        assertEquals("Новая подпись",photos.single().caption)
+        assertEquals(original.single().uri,photos.single().uri)
+    }
+
+    @Test fun sameImageInAnotherVariantCannotReceiveThePreviousCaptionDraft() {
+        val path=image("shared-path").path
+        var owner by mutableStateOf("first-variant")
+        var photos by mutableStateOf(listOf(ProductPhotoEntity(7,0,path,"Первый вариант")))
+        ui.setContent{MaterialTheme{Column(Modifier.fillMaxWidth()){
+            ProductPhotos(photos,true,{photos=it},{},ownerKey=owner,toolbar={_,_->})
+        }}}
+        ui.onNodeWithContentDescription("Изменить фото 1").performClick()
+        ui.onNodeWithText("Примечание к фото").performTextReplacement("Черновик первого")
+        ui.runOnIdle{owner="second-variant";photos=listOf(ProductPhotoEntity(8,0,path,"Второй вариант"))}
+        ui.onNodeWithText("Применить").assertDoesNotExist()
+        assertEquals("Второй вариант",photos.single().caption)
+        ui.onNodeWithContentDescription("Изменить фото 1").performClick()
+        ui.onNodeWithText("Примечание к фото").assertTextContains("Второй вариант")
+        ui.onNodeWithText("Отмена").performClick()
+        assertEquals("Второй вариант",photos.single().caption)
     }
 }

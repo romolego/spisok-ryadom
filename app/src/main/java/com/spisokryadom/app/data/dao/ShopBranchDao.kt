@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.Flow
  @Insert(onConflict=OnConflictStrategy.ABORT)abstract suspend fun insertAvailabilityRow(value:ProductBranchAvailabilityEntity)
  @Query("DELETE FROM product_branch_availability WHERE productId=:id")abstract suspend fun clearAvailability(id:Long)
  @Query("SELECT * FROM product_branch_priorities ORDER BY displayOrder,branchId")abstract suspend fun priorities():List<ProductBranchPriorityEntity>
- @Query("SELECT * FROM product_branch_priorities ORDER BY displayOrder,branchId")abstract fun observePriorities():Flow<List<ProductBranchPriorityEntity>>
  @Insert(onConflict=OnConflictStrategy.REPLACE)abstract suspend fun setPriority(value:ProductBranchPriorityEntity)
  @Query("DELETE FROM product_branch_priorities WHERE productId=:productId")abstract suspend fun clearPriorities(productId:Long)
  @Query("DELETE FROM product_branch_priorities WHERE productId=:productId AND shopId=:shopId")abstract suspend fun clearShopPriorities(productId:Long,shopId:Long)

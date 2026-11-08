@@ -17,9 +17,6 @@ interface UnitDao {
     @Query("SELECT * FROM units WHERE id = :id")
     suspend fun getById(id: Long): UnitEntity?
 
-    @Query("SELECT * FROM units WHERE name = :name LIMIT 1")
-    suspend fun getByName(name: String): UnitEntity?
-
     @Query("SELECT * FROM units ORDER BY displayOrder ASC, name ASC")
     suspend fun getAllSync(): List<UnitEntity>
 

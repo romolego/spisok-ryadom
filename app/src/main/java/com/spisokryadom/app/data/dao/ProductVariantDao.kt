@@ -19,7 +19,6 @@ interface ProductVariantDao {
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun setCity(value:ProductVariantCityEntity)
  @Query("SELECT * FROM product_photos ORDER BY productId,position") suspend fun photos():List<ProductPhotoEntity>
  @Query("SELECT * FROM product_photos WHERE productId=:id ORDER BY position") suspend fun photos(id:Long):List<ProductPhotoEntity>
- @Query("SELECT * FROM product_photos ORDER BY productId,position") fun observePhotos():Flow<List<ProductPhotoEntity>>
  @Query("DELETE FROM product_photos WHERE productId=:id") suspend fun clearPhotos(id:Long)
  @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun insertPhoto(value:ProductPhotoEntity)
 }

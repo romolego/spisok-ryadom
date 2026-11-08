@@ -18,10 +18,12 @@ import kotlinx.coroutines.sync.withLock
 import com.spisokryadom.app.data.repository.ProductEditorTransactions
 import com.spisokryadom.app.data.repository.ProductVariantsRepository
 import com.spisokryadom.app.data.repository.MediaLifecycle
+import com.spisokryadom.app.data.repository.CatalogueEdits
+import com.spisokryadom.app.data.repository.withCatalogueEdits
 import com.spisokryadom.app.util.PhotoStore
 
 /** Full backups are streaming ZIP snapshots; legacy JSON is a non-destructive catalogue merge. */
-class BackupManager(private val context:Context,private val db:AppDatabase,private val archiveOutput:(File)->OutputStream = {it.outputStream()}){
+class BackupManager(private val context:Context,private val db:AppDatabase,private val catalogueEdits:CatalogueEdits?=null,private val archiveOutput:(File)->OutputStream = {it.outputStream()}){
  private val mutex=Mutex()
  private val photosDir get()=File(context.filesDir,"product_photos").also{it.mkdirs()}
  private val cacheDir get()=File(context.cacheDir,"backups").also{it.mkdirs()}
@@ -248,12 +250,21 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
       ProductEditorTransactions.generation.incrementAndGet()
       com.spisokryadom.app.util.DatabaseRevision.invalidate(context)
       context.getSharedPreferences("product_card_drafts",0).edit().clear().commit()
+      com.spisokryadom.app.util.SavedPhotoDrafts.invalidate(context)
       runCatching{restorePreferences(incoming.preferences)}
       Unit
      }
     }
    }
-   else {val rows=root.getJSONObject("data").getJSONArray("products");val specified=(0 until rows.length()).map{rows.getJSONObject(it)}.filter{it.has("isWidgetPrivate")}.map{it.optLong("id",0)}.toSet();mergeLegacy(incoming,specified);committed=true}
+   else {
+    val rows=root.getJSONObject("data").getJSONArray("products")
+    val specified=(0 until rows.length()).map{rows.getJSONObject(it)}.filter{it.has("isWidgetPrivate")}.map{it.optLong("id",0)}.toSet()
+    withCatalogueEdits(db,catalogueEdits){
+     mergeLegacy(incoming,specified)
+     // A draft reconciliation failure must not remove media already owned by the committed merge.
+     committed=true
+    }
+   }
    context.getSharedPreferences("spisok_ryadom_prefs",0).edit().putBoolean("DEMO_DATA_LOADED",true).apply()
    // Only after a successful commit; fresh draft photos are deliberately retained.
    runCatching{MediaLifecycle.cleanup(context,db)}
@@ -376,7 +387,7 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
   ids(s.departments.map{it.id});ids(s.links.map{it.id});ids(s.units.map{it.id})
   require(s.products.map{it.stableId}.toSet().size==s.products.size&&s.products.all{it.stableId.matches(Regex("[a-zA-Z0-9_-]{1,80}"))}){"Повторяющаяся или неверная идентичность товаров"}
   require((s.products.map{it.name}+s.shops.map{it.name}+s.groups.map{it.name}+s.recipients.map{it.name}+s.departments.map{it.name}+s.units.map{it.name}).all{it.isNotBlank()}){"Пустое название в старой копии"}
-  s.products.forEach{p->require(p.productGroupId==null||p.productGroupId in groups);require(p.recipientId==null||p.recipientId in recipients)}
+  s.products.forEach{p->require(p.productGroupId==null||p.productGroupId in groups);require(p.recipientId==null||p.recipientId in recipients);p.priceValue?.let{require(it.isFinite()&&it>=0){"Неверная цена товара в копии"}}}
   val departments=s.departments.associateBy{it.id};s.departments.forEach{require(it.shopId in shops)}
   require(s.links.map{it.productId to it.shopId}.toSet().size==s.links.size){"Повторяющаяся привязка в старой копии"}
   s.links.forEach{l->require(l.productId in products&&l.shopId in shops);require(l.departmentId==null||departments[l.departmentId]?.shopId==l.shopId){"Отдел относится к другому магазину"}}
@@ -423,7 +434,7 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
   validatePreferences(s.preferences,cities)
   require(s.products.map{it.stableId}.distinct().size==s.products.size&&s.products.all{it.stableId.matches(Regex("[a-zA-Z0-9_-]{1,80}"))}){"Некорректная идентичность товаров"}
   require((s.products.map{it.name}+s.shops.map{it.name}+s.cities.map{it.name}+s.groups.map{it.name}+s.recipients.map{it.name}).all{it.isNotBlank()}){"Пустые названия в копии"}
-  s.products.forEach{p->require(p.productGroupId==null||p.productGroupId in groups);require(p.recipientId==null||p.recipientId in recipients);p.defaultQuantity?.let{Quantities.valid(it)}}
+  s.products.forEach{p->require(p.productGroupId==null||p.productGroupId in groups);require(p.recipientId==null||p.recipientId in recipients);p.defaultQuantity?.let{Quantities.valid(it)};p.priceValue?.let{require(it.isFinite()&&it>=0){"Неверная цена товара в копии"}}}
   val networks=ids(s.networks.map{it.id},"сети");val venues=s.venues.associateBy{it.id};ids(s.venues.map{it.id},"рынки и ТЦ")
   require(s.groups.all{it.favoriteOrder>=0}&&s.departmentTypes.all{it.favoriteOrder>=0}&&s.shops.all{it.favoriteOrder>=0})
   val types=s.departmentTypes.associateBy{it.id};ids(s.departmentTypes.map{it.id},"типы отделов")

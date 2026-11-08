@@ -91,8 +91,8 @@ class BatchRepository(private val db:AppDatabase,private val products:ProductRep
   rows.forEach{row->
    if(change==PurchaseBatchChange.DELETE)db.shoppingListEntryDao().delete(row)
    else db.shoppingListEntryDao().update(when(change){
-    PurchaseBatchChange.BOUGHT->row.copy(isBought=true,updatedAt=now)
-    PurchaseBatchChange.RETURN->row.copy(isBought=false,updatedAt=now)
+    PurchaseBatchChange.BOUGHT->row.copy(isBought=true,widgetHidden=true,updatedAt=now)
+    PurchaseBatchChange.RETURN->row.copy(isBought=false,widgetHidden=basket.initialWidgetHidden(),updatedAt=now)
     PurchaseBatchChange.URGENT->row.copy(isUrgent=true,updatedAt=now)
     else->row.copy(isUrgent=false,updatedAt=now)
    })

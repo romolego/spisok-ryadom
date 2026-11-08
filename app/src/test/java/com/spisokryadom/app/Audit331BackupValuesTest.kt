@@ -1,6 +1,7 @@
 package com.spisokryadom.app
 
 import android.app.Application
+import android.util.Base64
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.spisokryadom.app.data.backup.BackupManager
@@ -9,6 +10,7 @@ import com.spisokryadom.app.data.entity.CityEntity
 import com.spisokryadom.app.data.entity.ProductEntity
 import com.spisokryadom.app.data.entity.ShoppingListEntryEntity
 import com.spisokryadom.app.data.repository.ProductEditorTransactions
+import com.spisokryadom.app.data.repository.CatalogueEdits
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -105,5 +107,28 @@ class Audit331BackupValuesTest {
         val file = backup.exportFile().also { files += it }
         backup.importFile(file)
         assertEquals(products, db.productDao().getAllSync())
+    }
+
+    @Test fun failureAfterLegacyCommitKeepsTheImportedPhotoOwnedByTheSavedProduct(): Unit = runBlocking {
+        val bytes = byteArrayOf(1, 3, 5, 7)
+        val source = File(app.cacheDir, "audit331-${UUID.randomUUID()}.json").also { files += it }
+        val product = JSONObject().put("id", 1).put("stableId", "committed-photo331").put("name", "Товар с фото")
+            .put("photoBase64", Base64.encodeToString(bytes, Base64.NO_WRAP))
+        source.writeText(JSONObject().put("version", 3).put("data", JSONObject().put("products", JSONArray().put(product))).toString())
+        val failingReconciliation = object : CatalogueEdits {
+            override suspend fun <T> change(db: AppDatabase, block: suspend () -> T): T {
+                block()
+                throw IllegalStateException("Synthetic post-commit reconciliation failure")
+            }
+        }
+        val manager = BackupManager(app, db, catalogueEdits = failingReconciliation)
+        val error = runCatching { manager.importFile(source) }.exceptionOrNull()
+        assertEquals("Synthetic post-commit reconciliation failure", error?.message)
+        val saved = db.productDao().getByStableId("committed-photo331")!!
+        val photo = File(saved.photoUri!!).also { files += it }
+        assertTrue("Committed media must not be deleted as uncommitted staging", photo.isFile)
+        assertArrayEquals(bytes, photo.readBytes())
+        assertEquals(photo.path, db.productVariantDao().photos(saved.id).single().uri)
+        db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { assertFalse(it.moveToFirst()) }
     }
 }

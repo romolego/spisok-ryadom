@@ -116,7 +116,7 @@ class Audit331SelectionUiTest {
         assertEquals(listOf("Крупы"),vm.uiState.value.pendingDepartments.map{it.name})
         assertTrue(runBlocking{db.shopDao().getAllSync().isEmpty()})
         ui.onNodeWithText("Добавить группы").performScrollTo().performClick()
-        ui.onNodeWithText("Крупы").assertIsOn().assertIsNotEnabled()
+        ui.onNode(hasText("Крупы") and isToggleable()).assertIsOn().assertIsNotEnabled()
         ui.onNodeWithText("Отмена").performClick()
         assertEquals(listOf("Крупы"),vm.uiState.value.pendingDepartments.map{it.name})
     }

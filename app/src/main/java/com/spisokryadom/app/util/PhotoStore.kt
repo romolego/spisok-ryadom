@@ -36,11 +36,12 @@ object PhotoStore {
         return BitmapFactory.decodeFile(path,BitmapFactory.Options().apply{inSampleSize=sample})
     }
     fun cleanup(context:Context,retained:Set<String>){
+        val savedPhotos=SavedPhotoDrafts.retained(context)?:return
         val editorPhotos=com.spisokryadom.app.ui.productcard.ProductDraftStore.photos(context)+context.getSharedPreferences("product_card_drafts",0).all.values.mapNotNull{raw->runCatching{org.json.JSONObject(raw as String).optString("photoUri").takeIf{it.isNotBlank()}}.getOrNull()}.toSet()
         val now=System.currentTimeMillis()
         listOf("product_photos","branch_photos","shop_logos","shop_photos","venue_photos").forEach{name->
             val dir=File(context.filesDir,name)
-            if(dir.isDirectory)dir.walkTopDown().onEnter{!leases.containsKey(it.absolutePath)}.filter{it.isFile&&it.absolutePath !in retained&&it.absolutePath !in editorPhotos&&!leases.containsKey(it.absolutePath)&&it.absolutePath !in drafts&&now-it.lastModified()>300_000}.forEach{it.delete()}
+            if(dir.isDirectory)dir.walkTopDown().onEnter{!leases.containsKey(it.absolutePath)}.filter{it.isFile&&it.absolutePath !in retained&&it.absolutePath !in editorPhotos&&!leases.containsKey(it.absolutePath)&&it.absolutePath !in drafts&&now-it.lastModified()>300_000&&runCatching{it.canonicalPath !in savedPhotos}.getOrDefault(false)}.forEach{it.delete()}
         }
     }
 }

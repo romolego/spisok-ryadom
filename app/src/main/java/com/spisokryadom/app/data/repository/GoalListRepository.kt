@@ -166,7 +166,7 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
 
     suspend fun setBought(entryId: Long, bought: Boolean, expectedListId: Long? = null) = db.withTransaction {
         requireGoalEntry(entryId, expectedListId)
-        if (bought) entries.markBought(entryId) else entries.markNotBought(entryId)
+        if (bought) shopping.markBought(entryId) else shopping.markNotBought(entryId)
     }
 
     suspend fun toggleUrgent(entryId: Long, expectedListId: Long? = null) = db.withTransaction {
@@ -205,8 +205,8 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
         val rows = requireOwners(ids.associateWith { listId })
         rows.forEach {
             if (delete) entries.deleteById(it.id)
-            else if (bought == true) entries.markBought(it.id)
-            else entries.markNotBought(it.id)
+            else if (bought == true) shopping.markBought(it.id)
+            else shopping.markNotBought(it.id)
         }
         if (delete) db.productDao().deleteUnusedTemporary()
     }

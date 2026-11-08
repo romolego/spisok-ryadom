@@ -136,6 +136,7 @@ class ProductCardViewModel(
     private val draftKey get()=if(productId<0)"new_$preselectedShopId"+(if(initialName.isBlank())""else "_search_"+java.util.UUID.nameUUIDFromBytes(initialName.trim().toByteArray(Charsets.UTF_8)))else "product_$productId"
     private val restoredDraft=if(autoSaveEnabled())draftPreferences?.getString(draftKey,null)?.let{runCatching{ProductEditDraft.decode(it)}.getOrNull()}?.takeIf{it.autoPersist}else null
     private var editorStableId=restoredDraft?.stableId?:java.util.UUID.randomUUID().toString()
+    val photoOwnerKey:String get()=editorStableId
     private var duplicateAllowed=restoredDraft?.allowDuplicate?:false
     private val visitedVariants=mutableMapOf<Long,ProductEditDraft>()
     private var closed=false
@@ -463,10 +464,6 @@ class ProductCardViewModel(
     }
 
     fun photoBusy(value:Boolean){edit { latest->latest.copy(isPhotoBusy=value) }}
-    fun updatePhotoUri(uri: String) {
-        edit { latest->val photos=latest.photos.toMutableList();if(uri.isBlank()){if(photos.isNotEmpty())photos.removeAt(0)}else if(photos.isEmpty())photos.add(com.spisokryadom.app.data.entity.ProductPhotoEntity(0,0,uri))else photos[0]=photos[0].copy(uri=uri);latest.copy(photoUri=photos.firstOrNull()?.uri.orEmpty(),photos=photos) }
-    }
-
     fun updatePhotos(photos:List<com.spisokryadom.app.data.entity.ProductPhotoEntity>){
         require(photos.size<=5)
         edit{it.copy(photos=photos.mapIndexed{i,p->p.copy(position=i)},photoUri=photos.firstOrNull()?.uri.orEmpty())}

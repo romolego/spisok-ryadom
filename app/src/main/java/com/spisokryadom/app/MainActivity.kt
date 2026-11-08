@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.spisokryadom.app.util.SavedPhotoDrafts.snapshot(this, taskId, savedInstanceState)
         widgetRequest=com.spisokryadom.app.widget.WidgetIntents.destination(intent)
         enableEdgeToEdge()
         setContent {
@@ -25,5 +26,13 @@ class MainActivity : ComponentActivity() {
                 com.spisokryadom.app.ui.components.ProvidePlaceLabels((application as SpisokRyadomApp).container.shopRepository) { AppNavGraph(widgetRequest, ::consumeWidgetRequest) }
             }
         }
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        com.spisokryadom.app.util.SavedPhotoDrafts.snapshot(this, taskId, outState)
+    }
+    override fun onDestroy() {
+        if (isFinishing && isTaskRoot) com.spisokryadom.app.util.SavedPhotoDrafts.snapshot(this, taskId, null)
+        super.onDestroy()
     }
 }
