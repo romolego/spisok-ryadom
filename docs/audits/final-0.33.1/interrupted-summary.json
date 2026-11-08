@@ -1,0 +1,8 @@
+{
+  "completed": false,
+  "reason": "Stopped by agent to reproduce additional settings/help defects before final full run",
+  "completedClasses": 18,
+  "completedTests": 218,
+  "failedCompletedTests": 0,
+  "junitClaimed": false
+}

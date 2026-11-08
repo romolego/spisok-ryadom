@@ -1,0 +1,69 @@
+{
+  "baseline": "0.33.0",
+  "previous": {
+    "errors": 0,
+    "warnings": 91,
+    "hints": 7,
+    "byId": {
+      "ApplySharedPref": 5,
+      "AutoboxingStateCreation": 7,
+      "ContentDescription": 2,
+      "ExifInterface": 2,
+      "GradleDependency": 14,
+      "HardcodedText": 2,
+      "IconLauncherShape": 5,
+      "ModifierFactoryExtensionFunction": 1,
+      "ModifierParameter": 10,
+      "MonochromeLauncherIcon": 1,
+      "NewerVersionAvailable": 1,
+      "ObsoleteSdkInt": 1,
+      "OldTargetApi": 1,
+      "RtlSymmetry": 1,
+      "StaticFieldLeak": 2,
+      "UnusedAttribute": 3,
+      "UseKtx": 38,
+      "UselessLeaf": 1,
+      "UselessParent": 1
+    }
+  },
+  "current": {
+    "errors": 0,
+    "warnings": 99,
+    "hints": 6,
+    "byId": {
+      "ApplySharedPref": 8,
+      "AutoboxingStateCreation": 6,
+      "ContentDescription": 2,
+      "ExifInterface": 2,
+      "GradleDependency": 14,
+      "HardcodedText": 2,
+      "IconLauncherShape": 5,
+      "ModifierFactoryExtensionFunction": 1,
+      "ModifierParameter": 10,
+      "MonochromeLauncherIcon": 1,
+      "MutableCollectionMutableState": 1,
+      "NewerVersionAvailable": 1,
+      "ObsoleteSdkInt": 1,
+      "OldTargetApi": 1,
+      "RtlSymmetry": 1,
+      "StaticFieldLeak": 2,
+      "UnusedAttribute": 3,
+      "UseKtx": 42,
+      "UselessLeaf": 1,
+      "UselessParent": 1
+    }
+  },
+  "deltaById": {
+    "ApplySharedPref": 3,
+    "AutoboxingStateCreation": -1,
+    "MutableCollectionMutableState": 1,
+    "UseKtx": 4
+  },
+  "review": {
+    "ApplySharedPref": "Synchronous snapshot persistence before process loss; intentional.",
+    "UseKtx": "Equivalent API shorthand, no confirmed runtime defect.",
+    "MutableCollectionMutableState": "Test-only serialized saved-state wrapper; nested collection is not mutated.",
+    "AutoboxingStateCreation": "Removed with unused legacy widget code."
+  },
+  "suppressionsAdded": false
+}

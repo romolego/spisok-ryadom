@@ -1,0 +1,11 @@
+{
+  "baseline": "7fbfa9f7e512eace343ef18e650d934f378eac77",
+  "testedCommit": "a1dda22a11331b2575f560036180422b63542811",
+  "sourceFiles": 409,
+  "sourceUnchanged": true,
+  "room": 30,
+  "fullBackup": 28,
+  "physicalAndroidTested": false,
+  "githubPublished": false,
+  "previousApkUnchanged": true
+}

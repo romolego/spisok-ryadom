@@ -1,0 +1,7 @@
+{
+  "commit": "7fbfa9f7e512eace343ef18e650d934f378eac77",
+  "branch": "codex/before-final-audit-0.33.1",
+  "archive": ".local/audit331/baseline-source.zip",
+  "archiveCrcOk": true,
+  "archiveSha256": "d65f17373a9138aa9678550a6a98238069821a0333a087711a686f0640ee4b2a"
+}

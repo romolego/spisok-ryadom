@@ -1,0 +1,9 @@
+{
+  "app/src/main/res/mipmap-hdpi/ic_launcher.png": "9a6b0f303854856a708171df4105ec948d985b7426a9d2dbe9766ed75c5409a9",
+  "app/src/main/res/mipmap-mdpi/ic_launcher.png": "5a8966967611489c07cce4dca63e4bd169e651d81f8873566ebd614de6d2e27a",
+  "app/src/main/res/mipmap-xhdpi/ic_launcher.png": "97dda342de8bafbb548c47b7664c11fe62d1c784a3c450b87c2d60d71c62fbca",
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher.png": "8a5088a625c4b53215d36c36da34aa2d0742d6465152c5bd906401e6fcc2ba02",
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": "d3bd9b4be250d4b1d269ec038250c86bbbb38d7ed34af4de487f5cb7c9ca0259",
+  "app/src/test/resources/synthetic-backup-after-080.zip": "60922e194af2c534f5a8604e4c3edee8e98930be783518d54da4606b9c2f707a",
+  "app/src/test/resources/synthetic-backup-before-080.zip": "bbf5e3570570d16c00aff4357fb2ed381437eae276df864789c4551d5133da06"
+}
