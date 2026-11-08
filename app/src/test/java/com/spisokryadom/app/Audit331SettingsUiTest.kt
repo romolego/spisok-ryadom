@@ -71,8 +71,32 @@ class Audit331SettingsUiTest {
         ui.onNodeWithText("Второй получатель").performClick()
         assertEquals(oldRecipient,preset())
     }
+    private fun frontPresetView():android.view.View {
+        val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog()!!
+        assertTrue("The latest dialog is actually showing",dialog.isShowing)
+        val view=dialog.window!!.decorView
+        fun composeView(candidate:android.view.View):android.view.View? {
+            if(candidate.javaClass.simpleName=="AndroidComposeView")return candidate
+            if(candidate is android.view.ViewGroup)for(i in 0 until candidate.childCount){
+                composeView(candidate.getChildAt(i))?.let{return it}
+            }
+            return null
+        }
+        val compose=checkNotNull(composeView(view)){"The front dialog has a Compose root"}
+        val owner=ReflectionHelpers.callInstanceMethod<androidx.compose.ui.semantics.SemanticsOwner>(compose,"getSemanticsOwner")
+        val texts=mutableListOf<String>()
+        fun collect(node:androidx.compose.ui.semantics.SemanticsNode){
+            if(node.config.contains(SemanticsProperties.Text))texts+=node.config[SemanticsProperties.Text].map{it.text}
+            node.children.forEach(::collect)
+        }
+        collect(owner.rootSemanticsNode)
+        assertTrue("The front dialog must be the group preset; its actual text is $texts","Преднастройка группы" in texts)
+        return view
+    }
+    private fun assertFrontPreset(){ui.runOnIdle{frontPresetView()}}
     private fun shot(name:String)=ui.runOnIdle {
-        val view=org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
+        // Capture exactly the foreground window whose own semantics were checked.
+        val view=frontPresetView()
         val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val file=File("build/reports/audit331/screens/$name-api${android.os.Build.VERSION.SDK_INT}.png")
@@ -108,6 +132,7 @@ class Audit331SettingsUiTest {
         openPreset();chooseNextRecipient()
         ui.activityRule.scenario.recreate()
         text("Преднастройка группы")
+        assertFrontPreset()
         ui.onNodeWithText("Второй получатель").assertExists()
         assertEquals(oldRecipient,preset())
         shot("settings-preset-restored")
@@ -123,6 +148,7 @@ class Audit331SettingsUiTest {
         openPreset();chooseNextRecipient()
         ui.activityRule.scenario.recreate()
         text("Преднастройка группы")
+        assertFrontPreset()
         ui.onNodeWithText("Второй получатель").assertExists()
         ui.onNodeWithText("Отмена").performClick()
         assertEquals(oldRecipient,preset())
@@ -131,6 +157,24 @@ class Audit331SettingsUiTest {
         ui.onNodeWithText("Сохранить",substring=false).performClick()
         await{ui.onAllNodesWithText("Преднастройка группы",substring=false).fetchSemanticsNodes().isEmpty()}
         assertEquals(oldRecipient,preset())
+    }
+
+    @Test fun explicitNoRecipientSurvivesRecreationAndDoesNotRestoreTheOldDefault(){
+        openPreset()
+        ui.onNode(hasText("Получатель по умолчанию") and hasText("Первый получатель")).performClick()
+        ui.onNodeWithText("Не назначать автоматически").performClick()
+        assertEquals(oldRecipient,preset())
+        ui.activityRule.scenario.recreate()
+        text("Преднастройка группы")
+        assertFrontPreset()
+        ui.onNodeWithText("Не назначать автоматически").assertExists()
+        assertEquals(oldRecipient,preset())
+        ui.onNodeWithText("Сохранить",substring=false).performClick()
+        await{preset()==null}
+        ui.onNodeWithContentDescription("Преднастройка: Группа для аудита").performClick()
+        ui.onNodeWithText("Не назначать автоматически").assertExists()
+        ui.onNodeWithText("Отмена").performClick()
+        assertNull(preset())
     }
 
     private fun installRestoreCommitBarrier(reached:CountDownLatch,release:CountDownLatch){

@@ -29,6 +29,7 @@ fun SettingsScreen(onNavigateBack:()->Unit,viewModel:SettingsViewModel=viewModel
  val managerListState=key(managerKind){androidx.compose.foundation.lazy.rememberLazyListState()}
  val listState=androidx.compose.foundation.lazy.rememberLazyListState()
  val state by viewModel.uiState.collectAsStateWithLifecycle();val snack=remember{SnackbarHostState()}
+ androidx.activity.compose.BackHandler(enabled=state.isLoading){}
  if(state.resetInProgress)androidx.compose.ui.window.Dialog(onDismissRequest={},properties=androidx.compose.ui.window.DialogProperties(dismissOnBackPress=false,dismissOnClickOutside=false)){
   Surface(shape=MaterialTheme.shapes.large){Row(Modifier.padding(24.dp),horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically){CircularProgressIndicator();Text("Выполняется сброс")}}
  }
@@ -40,17 +41,6 @@ fun SettingsScreen(onNavigateBack:()->Unit,viewModel:SettingsViewModel=viewModel
  val urgency by viewModel.urgencyDefaults.collectAsStateWithLifecycle();val defaults by viewModel.addToListDefaults.collectAsStateWithLifecycle()
  val inputSettings by viewModel.productInputSettings.collectAsStateWithLifecycle()
  val groupPresets by viewModel.groupCreationPresets.collectAsStateWithLifecycle()
- var presetGroup by remember{mutableStateOf<com.spisokryadom.app.data.entity.ProductGroupEntity?>(null)}
- var presetBusy by remember{mutableStateOf(false)}
- var presetRecipient by remember{mutableStateOf<Long?>(null)}
- presetGroup?.let{group->EditorSheet("Преднастройка группы",{presetGroup=null},busy=presetBusy,actions={
-  TextButton(enabled=!presetBusy,onClick={presetGroup=null}){Text("Отмена")}
-  TextButton(enabled=!presetBusy,onClick={presetBusy=true;viewModel.setGroupDefaultRecipient(group.id,presetRecipient){saved->presetBusy=false;if(saved)presetGroup=null}}){Text(if(presetBusy)"Сохранение…"else "Сохранить")}
- }){
-  Text(group.name)
-  DropdownSelector(label="Получатель по умолчанию",items=recipients,selectedItem=recipients.find{it.id==presetRecipient},itemLabel={it.name},onSelect={if(!presetBusy)presetRecipient=it?.id},noneLabel="Не назначать автоматически")
-  HelpButton("Получатель по умолчанию","Применяется к новым товарам. Явный выбор получателя в карточке сохраняется.")
- }}
  val departmentUsage by viewModel.selectedDepartmentProducts.collectAsStateWithLifecycle()
  val context=androidx.compose.ui.platform.LocalContext.current
  LaunchedEffect(state.resetCompleted){if(state.resetCompleted){state.message?.let{android.widget.Toast.makeText(context,it,android.widget.Toast.LENGTH_LONG).show()};onReset()}}
@@ -109,7 +99,7 @@ if(managerKind=="group"){
     val pinned=index<favoriteGroups.size
     val row:@Composable ()->Unit={ManagerRow(item.name,groupEdit,{viewModel.selectProductGroup(item.id)},{edit("group",item.id.toString(),item.name)},{remove(item.name){viewModel.deleteProductGroup(item)}},{viewport.capture();viewModel.moveProductGroupUp(item)},{viewport.capture();viewModel.moveProductGroupDown(item)},index==0,index==favoriteGroups.lastIndex,accent=item.accent,iconKey=item.iconKey,onStyle={styleTarget=Triple("group",item.id,item.accent to item.iconKey)},
      subtitle=groupPresets.find{it.groupId==item.id}?.recipientId?.let{id->recipients.find{it.id==id}?.name?.let{"Получатель по умолчанию: $it"}},
-     onDefaults={presetRecipient=groupPresets.find{it.groupId==item.id}?.recipientId;presetGroup=item},reorderable=pinned,favorite=item.isFavorite,onFavorite={viewModel.favoriteGroup(item.id,!item.isFavorite)})}
+     onDefaults={viewModel.openGroupPreset(item.id,groupPresets.find{it.groupId==item.id}?.recipientId)},reorderable=pinned,favorite=item.isFavorite,onFavorite={viewModel.favoriteGroup(item.id,!item.isFavorite)})}
     if(pinned)FavoriteBlock(Modifier.fillMaxWidth()){row()}else Column{if(index==favoriteGroups.size&&favoriteGroups.isNotEmpty())Text("Все группы · А–Я",Modifier.padding(vertical=8.dp),style=MaterialTheme.typography.titleSmall);row()}
    }
    if(groupEdit)item(key="group_add"){TextButton(onClick={edit("group","","")}){Icon(Icons.Filled.Add,null);Text("Добавить группу товаров")}}
@@ -131,6 +121,14 @@ if(managerKind=="dept"){
    if(deptEdit)item(key="dept_add"){TextButton(onClick={edit("dept","","")}){Icon(Icons.Filled.Add,null);Text("Добавить группу магазина")}}
 }
   }
+ }}
+ groups.find{it.id==state.presetGroupId}?.let{group->EditorSheet("Преднастройка группы",viewModel::dismissGroupPreset,busy=state.presetBusy,actions={
+  TextButton(enabled=!state.presetBusy,onClick=viewModel::dismissGroupPreset){Text("Отмена")}
+  TextButton(enabled=!state.presetBusy,onClick=viewModel::saveGroupPreset){Text(if(state.presetBusy)"Сохранение…"else "Сохранить")}
+ }){
+  Text(group.name)
+  DropdownSelector(label="Получатель по умолчанию",items=recipients,selectedItem=recipients.find{it.id==state.presetRecipientId},itemLabel={it.name},onSelect={viewModel.changeGroupPresetRecipient(it?.id)},noneLabel="Не назначать автоматически")
+  HelpButton("Получатель по умолчанию","Применяется к новым товарам. Явный выбор получателя в карточке сохраняется.")
  }}
  Scaffold(topBar={TopAppBar(title={Text("Настройки")},navigationIcon={IconButton(onClick=onNavigateBack,enabled=!state.isLoading){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Назад")}})},snackbarHost={SnackbarHost(snack)}){padding->
   LazyColumn(state=listState,modifier=Modifier.testTag("settings-list").fillMaxSize().padding(padding).consumeWindowInsets(padding).padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){

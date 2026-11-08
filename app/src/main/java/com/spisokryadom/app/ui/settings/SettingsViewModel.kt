@@ -47,6 +47,9 @@ data class SettingsUiState(
     val exportLaunched:Boolean=false,
     val pendingImportPath:String?=null,
     val importSummary:String?=null,
+    val presetGroupId:Long?=null,
+    val presetRecipientId:Long?=null,
+    val presetBusy:Boolean=false,
     val resetCompleted:Boolean=false,
     val resetInProgress:Boolean=false
 )
@@ -96,7 +99,8 @@ class SettingsViewModel(
 
     private val _uiState = MutableStateFlow(SettingsUiState(
         pendingExportPath=savedState["pending_export_path"],exportLaunched=savedState["export_launched"]?:false,
-        pendingImportPath=savedState["pending_import_path"],importSummary=savedState["import_summary"]))
+        pendingImportPath=savedState["pending_import_path"],importSummary=savedState["import_summary"],
+        presetGroupId=savedState["group_preset_id"],presetRecipientId=savedState["group_preset_recipient"]))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
     // Activity results may return to a new process. Keep only small file references in its Bundle.
     private fun rememberPendingState(state:SettingsUiState){
@@ -109,6 +113,36 @@ class SettingsViewModel(
     private fun editCatalogue(block:suspend()->Unit){viewModelScope.launch(Dispatchers.IO+errors){
         com.spisokryadom.app.data.repository.ProductEditorTransactions.inGeneration(sessionGeneration,block)
     }}
+
+    private fun rememberGroupPreset(state:SettingsUiState){
+        savedState["group_preset_id"]=state.presetGroupId
+        savedState["group_preset_recipient"]=state.presetRecipientId
+        _uiState.value=state
+    }
+    fun openGroupPreset(groupId:Long,recipientId:Long?){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetGroupId=groupId,presetRecipientId=recipientId))
+    }
+    fun changeGroupPresetRecipient(recipientId:Long?){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetRecipientId=recipientId))
+    }
+    fun dismissGroupPreset(){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetGroupId=null,presetRecipientId=null))
+    }
+    fun saveGroupPreset(){
+        val state=_uiState.value
+        val groupId=state.presetGroupId?:return
+        if(state.presetBusy)return
+        _uiState.value=state.copy(presetBusy=true)
+        setGroupDefaultRecipient(groupId,state.presetRecipientId){saved->
+            val latest=_uiState.value
+            rememberGroupPreset(latest.copy(presetBusy=false,
+                presetGroupId=if(saved)null else latest.presetGroupId,
+                presetRecipientId=if(saved)null else latest.presetRecipientId))
+        }
+    }
 
     fun prepareExport() {
         if(_uiState.value.isLoading||_uiState.value.pendingExportPath!=null)return
