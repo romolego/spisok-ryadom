@@ -70,8 +70,22 @@ class AddPicker332DataTest {
   val vm=model();vm.selectProduct(vm.uiState.value.searchResults.single());await{!vm.uiState.value.isLoading&&vm.uiState.value.selectedProduct!=null}
   vm.quantity("2,5");vm.unit("банка")
   runBlocking{products.saveWithLinks(db.productDao().getById(cucumber)!!.copy(name="Огурец проверенный",defaultQuantity=7.0,defaultUnit="упак"),emptyList())}
-  await{vm.uiState.value.searchResults.any{it.name=="Огурец проверенный"}}
+  await{vm.uiState.value.selectedProduct?.name=="Огурец проверенный"}
   assertEquals("Огурец проверенный",vm.uiState.value.selectedProduct!!.name)
+  assertEquals("2,5",vm.uiState.value.quantity);assertEquals("банка",vm.uiState.value.unit)
+  assertTrue(runBlocking{db.shoppingListEntryDao().getAllSync().isEmpty()})
+ }
+ @Test fun previewVariantChangesRefreshChoicesWithoutResettingManualQuantity(){
+  val vm=model();vm.selectProduct(vm.uiState.value.searchResults.single());await{!vm.uiState.value.isLoading&&vm.uiState.value.selectedProduct!=null}
+  vm.quantity("2,5");vm.unit("банка")
+  val second=runBlocking{products.variants.create(cucumber,"Маленькие")}
+  await{vm.uiState.value.searchResults.isNotEmpty()&&vm.uiState.value.variantOptions.size==2}
+  assertEquals(cucumber,vm.uiState.value.selectedProduct!!.id)
+  runBlocking{products.variants.rename(second,"Для салата")}
+  await{vm.uiState.value.variantOptions.any{it.label=="Для салата"}}
+  runBlocking{products.variants.configureCity(cucumber,1,listOf(cucumber to true,second to false))}
+  await{vm.uiState.value.variantOptions.size==1}
+  assertEquals(cucumber,vm.uiState.value.variantOptions.single().product.id)
   assertEquals("2,5",vm.uiState.value.quantity);assertEquals("банка",vm.uiState.value.unit)
   assertTrue(runBlocking{db.shoppingListEntryDao().getAllSync().isEmpty()})
  }

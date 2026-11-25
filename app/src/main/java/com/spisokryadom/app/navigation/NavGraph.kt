@@ -204,7 +204,12 @@ fun AppNavGraph(widgetRequest:String?=null,onWidgetRequestHandled:()->Unit={}) {
                     preselectedShopId = preselectedShopId,
                     initialName = backStackEntry.arguments?.getString("initialName").orEmpty(),
                     onUseExistingProduct={id->navController.popBackStack();navController.navigate(Routes.ProductCard.createRoute(id))},
-                    onProductSaved={id->navController.previousBackStackEntry?.savedStateHandle?.set("focusProductId",id);navController.popBackStack()},
+                    onProductSaved={id->
+                        val previous=navController.previousBackStackEntry
+                        val preview=previous?.savedStateHandle?.remove<Boolean>("previewProduct")==true
+                        if(!preview)previous?.savedStateHandle?.set("focusProductId",id)
+                        navController.popBackStack()
+                    },
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
@@ -237,7 +242,14 @@ fun AppNavGraph(widgetRequest:String?=null,onWidgetRequestHandled:()->Unit={}) {
                 AddToListScreen(
                     targetListId=backStackEntry.arguments?.getLong("listId")?.takeIf{it>0},
                     returnedProductId=focus,onReturnHandled={backStackEntry.savedStateHandle["focusProductId"]=-1L},
-                    onCreateProduct={name,shop->navController.navigate(Routes.ProductCard.createRoute(initialName=name,preselectedShopId=shop))},
+                    onCreateProduct={name,shop->
+                        backStackEntry.savedStateHandle.remove<Boolean>("previewProduct")
+                        navController.navigate(Routes.ProductCard.createRoute(initialName=name,preselectedShopId=shop))
+                    },
+                    onOpenProduct={id->
+                        backStackEntry.savedStateHandle["previewProduct"]=true
+                        navController.navigate(Routes.ProductCard.createRoute(id))
+                    },
                     preselectedBranchId=branchId.takeIf{it>=0},
                     preselectedShopId = if (preselectedShopId > 0) preselectedShopId else null,
                     onNavigateBack = { navController.popBackStack() }

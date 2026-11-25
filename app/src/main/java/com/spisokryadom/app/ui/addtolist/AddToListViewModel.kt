@@ -11,7 +11,7 @@ import com.spisokryadom.app.util.*
 import com.spisokryadom.app.ui.shoppinglist.ShoppingListViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-data class AddedListItem(val id:Long,val name:String,val quantity:String)
+data class AddedListItem(val id:Long,val name:String,val quantity:String,val productId:Long)
 
 data class AddToListUiState(
  val targetListName:String?=null,val targetAvailable:Boolean=true,val addedItems:List<AddedListItem> = emptyList(),
@@ -39,6 +39,15 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
  init {
   prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
   viewModelScope.launch { units.collect{values->_uiState.update{it.copy(unitSuggestions=values.map{v->v.name})}} }
+  viewModelScope.launch {
+   _uiState.map{it.selectedProduct?.id}.distinctUntilChanged().flatMapLatest{id->
+    if(id==null)flowOf(null to emptyList<ProductVariantOption>())
+    else shopRepository.locations.activeCity.flatMapLatest{city->products.variants.observeOptions(id,city.id).map{id to it}}
+   }.collect{(id,options)->_uiState.update{state->
+    if(state.selectedProduct?.id!=id)state
+    else state.copy(selectedProduct=options.firstOrNull{it.product.id==id&&it.enabled}?.product,variantOptions=options.filter{it.enabled})
+   }}
+  }
   if(targetListId!=null)viewModelScope.launch{basket.observeGoalLists().collect{lists->
    _uiState.update{it.copy(targetListName=lists.find{l->l.id==targetListId}?.name,targetAvailable=lists.any{l->l.id==targetListId})}
   }}
@@ -56,7 +65,7 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
       "${total.stripTrailingZeros().toPlainString().replace('.',',')} $unit".trim()
      }.joinToString(" + ")
     }
-    val preview=entries.mapNotNull{row->ps[row.productId]?.let{p->AddedListItem(row.id,p.name,"${java.math.BigDecimal.valueOf(row.quantity).stripTrailingZeros().toPlainString().replace('.',',')} ${row.unit}".trim())}}
+    val preview=entries.mapNotNull{row->ps[row.productId]?.let{p->AddedListItem(row.id,p.name,"${java.math.BigDecimal.valueOf(row.quantity).stripTrailingZeros().toPlainString().replace('.',',')} ${row.unit}".trim(),p.id)}}
     _uiState.update{it.copy(pendingProductLabels=labels,addedItems=preview)}
    }
   }
@@ -143,7 +152,7 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
   finally{_uiState.update{it.copy(isLoading=false)}}}
  }
  private fun addPurchase(state:AddToListUiState,keepBrowsing:Boolean){
-  if(state.isLoading||state.isSearching||!state.targetAvailable)return
+  if(state.isLoading||state.isSearching||!state.targetAvailable||_uiState.value.addedMessage!=null)return
   val qty=if(state.selectedProduct==null&&state.quantity.isBlank())ProductCreationDefaults.read(prefs).let{if(it.fillMissing)it.missingQuantity else 1.0} else Quantities.parse(state.quantity)
   if(qty==null){_uiState.value=state.copy(error="Введите положительное количество, например 0,5");return}
   if(state.selectedProduct==null&&!state.isNewProduct){_uiState.value=state.copy(error="Выберите товар из найденных");return}
@@ -160,7 +169,7 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
     val mode=state.selectedShopId?.takeIf{it>0}?.let{shopRepository.purchaseMode(it)}?:"inherit"
     basket.addNewProduct(state.searchQuery,qty,state.unit.ifBlank{if(state.unitManuallySet)"" else products.input.suggest(state.searchQuery).unit?:if(defaults.fillMissing)defaults.missingUnit else ""},state.saveToDatabase,choice,state.selectedShopId,preselectedBranchId.takeIf{state.selectedShopId==preselectedShopId},listId=targetListId,purchaseType=PurchaseModes.resolve(mode,defaults.purchaseType),allowHintUnit=!state.unitManuallySet)
    }
-   if(keepBrowsing)_uiState.update{it.copy(isLoading=false,browseMessage="${state.selectedProduct?.name}: добавлено")}
+   if(keepBrowsing&&state.searchQuery.isBlank())_uiState.update{it.copy(isLoading=false,browseMessage="${state.selectedProduct?.name}: добавлено")}
    else _uiState.update{it.copy(isLoading=false,addedMessage="Добавлено в список")}}
   }catch(e:Exception){if(e is CancellationException)throw e;_uiState.value=_uiState.value.copy(isLoading=false,error=e.message?:"Не удалось добавить покупку")}}
  }
