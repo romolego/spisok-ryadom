@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-11-25T11:47:22.5490910+07:00",
+  "adbExit": 0,
+  "adbOutput": [
+    "List of devices attached",
+    ""
+  ],
+  "avdExit": 0,
+  "avds": [],
+  "installedByTask": false,
+  "physicalAndroidTested": false
+}

@@ -1,3 +1,7 @@
+Уточнение0.33.2 —[67](67_ADD_PICKER_332.md). AddToListViewModel завершает quickAdd при непустом searchQuery через прежний addedMessage; пустой запрос сохраняет browseMessage. Selected ID/city переключают существующий observeOptions без сброса quantity/unit. NavGraph.previewProduct отделяет возврат просмотренной карточки от focusProductId новой; AddToListScreen открывает реальные Product ID, в том числе AddedListItem.productId. Room30/ZIP28 и архитектура прежние.
+
+<!-- picker332-end -->
+
 Аудит0.33.1 —[66](66_FINAL_INTEGRITY_AUDIT_331.md). Room30/ZIP28 сохранены; действующие сценарии виджета и очереди —[65](65_WIDGET_BULK_QUEUE_330.md). SavedPhotoDrafts защищает файлы сохранённого состояния Activity; редактор фото сохраняет черновик по исходному URI и стабильному контексту карточки. Legacy-слияние согласуется через CatalogueEdits. Удалены неиспользуемые timed-peek/permanent-privacy helpers, исторические читатели данных сохранены. Результаты проверки и ограничения —01/66; записи прежних итераций ниже относятся к своим версиям.
 
 Итерация0.33 —[65](65_WIDGET_BULK_QUEUE_330.md). Entry.widgetHidden/Room30 и ZIP28; ShoppingWidgetData.visibility проверяет CAS без изменения Product.isWidgetPrivate. WidgetPurchaseMotion —короткие кадры180мс/нативное движение140мс. BulkProductState.queue/activeQueueId и локальные prefs хранят пакеты; BulkPurchaseRun даёт идемпотентность. QuantityStepper допускает редактирование числа.

@@ -1,0 +1,44 @@
+{
+  "prefix": {
+    "classes": 2,
+    "tests": 18,
+    "failures": 16,
+    "errors": 0,
+    "skipped": 0
+  },
+  "prefix2": {
+    "classes": 2,
+    "tests": 18,
+    "failures": 14,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused": {
+    "classes": 2,
+    "tests": 18,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "variants-prefix": {
+    "classes": 1,
+    "tests": 10,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused-final": {
+    "classes": 2,
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "regression": {
+    "classes": 14,
+    "tests": 189,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

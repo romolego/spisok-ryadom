@@ -1,0 +1,135 @@
+{
+  "classes": 14,
+  "tests": 189,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "name": "com.spisokryadom.app.AddPicker332DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.72",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AddPicker332UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "45.671",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit201DataTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.669",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit201UiTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.932",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270FlowsUiTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "50.888",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductFlowUiTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "43.046",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductVariants290DataTest",
+      "tests": "34",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.412",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.PurchasePlacesUiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.499",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.QuickAdd241DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.4",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.QuickAdd241UiTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "34.758",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine140DataTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.278",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine140UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.455",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.UnifiedLists250DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.936",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.UnifiedLists250UiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.366",
+      "failed": []
+    }
+  ]
+}

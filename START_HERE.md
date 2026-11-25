@@ -1,3 +1,9 @@
+Текущая локальная версия0.33.2: [состояние](_agent_knowledge/01_CURRENT_STATE.md), [контракт67](_agent_knowledge/67_ADD_PICKER_332.md), [отчёт](docs/audits/picker-0.33.2/README.md). **189/189 проверок в 14 связанных классах прошли одним итоговым запуском**; failures/errors/skipped=0. Это адресная регрессия, не полный повтор приложения. Android lint: 0 ошибок, 99 предупреждений, 6 информационных замечаний. Подписанная release-сборка успешна.
+
+APK —`.local/artifacts/0.33.2/SpisokPokupok-0.33.2.apk`. Публикации нового релиза не было. Ниже —история.
+
+<!-- picker332-end -->
+
 Текущая локальная версия0.33.1: [состояние](_agent_knowledge/01_CURRENT_STATE.md), [контракт66](_agent_knowledge/66_FINAL_INTEGRITY_AUDIT_331.md), [отчёт](docs/audits/final-0.33.1/README.md). **1785/1785 проверок в 152 классах прошли одним полным запуском**; failures/errors/skipped=0. Android lint: 0 ошибок, 99 предупреждений, 6 информационных замечаний. Подписанная release-сборка успешна.
 
 APK —`.local/artifacts/0.33.1/SpisokPokupok-0.33.1.apk`. Новый релиз GitHub не публиковался; последняя опубликованная версия0.33.0. Ниже —история и исходные точки входа.
