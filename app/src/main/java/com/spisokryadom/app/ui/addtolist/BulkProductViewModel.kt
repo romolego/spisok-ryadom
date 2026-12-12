@@ -79,20 +79,45 @@ class BulkProductViewModel(private val repository:BulkPurchaseRepository,private
         }catch(e:Exception){if(e is CancellationException)throw e;update{it.copy(error="Не удалось проверить очередь: ${e.message.orEmpty()}")}}}
     }
     private fun reloadMatches(){
-        matchesJob?.cancel();val rows=_state.value.rows;val batchToken=token
+        matchesJob?.cancel()
         matchesJob=viewModelScope.launch{try{
-            val found=withContext(Dispatchers.IO){rows.associate{r->
-                val options=repository.candidates(r.source,city)
-                val selected=r.productId?.let{repository.product(it)}?.takeIf{it.stableId==r.stableId}
-                r.key to (listOfNotNull(selected)+options).distinctBy{it.id}
-            }}
-            if(token==batchToken)update{it.copy(matches=found)}
+            refreshMatches(city,reopen=false)
         }catch(e:Exception){if(e is CancellationException)throw e;update{it.copy(error=e.message)}}}
+    }
+    private suspend fun refreshMatches(cityId:Long,reopen:Boolean){
+        val rows=_state.value.rows;val batchToken=token
+        val (available,ranked)=withContext(Dispatchers.IO){
+            val products=repository.available(cityId)
+            products.associateBy{it.id} to rows.associate{it.key to repository.candidates(it.source,products)}
+        }
+        if(token!=batchToken)return
+        if(reopen)city=cityId
+        update{current->
+            // Apply the catalogue snapshot to the latest edits, including manual choices
+            // outside the fuzzy matches. A missing variant needs an explicit new choice.
+            val matches=ranked.toMutableMap()
+            val checked=current.rows.map{row->
+                val id=row.productId?:return@map row
+                val selected=available[id]?.takeIf{it.stableId==row.stableId}
+                    ?:return@map row.copy(productId=null,stableId=null,name=row.source,resolved=false)
+                matches[row.key]=(listOf(selected)+ranked[row.key].orEmpty()).distinctBy{it.id}
+                row.copy(name=selected.name)
+            }
+            current.copy(rows=checked,matches=matches,preview=reopen||current.preview,busy=!reopen&&current.busy)
+        }
     }
     fun text(value:String){
         if(_state.value.busy)return
         if(value.isBlank()){clear();return}
-        update{if(value.length>BulkProductInput.MAX_TEXT)it.copy(error="Слишком длинный текст: до 16000 символов")else it.copy(text=value,error=null)}
+        if(value.length>BulkProductInput.MAX_TEXT){update{it.copy(error="Слишком длинный текст: до 16000 символов")};return}
+        val current=_state.value
+        if(value!=current.text&&(current.preparedText.isNotEmpty()||current.rows.isNotEmpty())){
+            // A changed source is a new batch. A delayed receipt for the previous source
+            // must not discard these edits, including after they have been queued.
+            searchJob?.cancel();matchesJob?.cancel();token=UUID.randomUUID().toString()
+            update{it.copy(text=value,preparedText="",rows=emptyList(),matches=emptyMap(),preview=false,
+                choosing=null,query="",candidates=emptyList(),searching=false,error=null)}
+        }else update{it.copy(text=value,error=null)}
     }
     fun saveNew(value:Boolean){if(!_state.value.busy)update{it.copy(saveNew=value)}}
     fun prepare(){
@@ -104,19 +129,22 @@ class BulkProductViewModel(private val repository:BulkPurchaseRepository,private
             if(token!=preparingToken)return@launch
             if(alreadyAdded){reset(_state.value.queue.filter{it.id!=_state.value.activeQueueId});return@launch}
             val currentCity=repository.cityId()
-            if(city==currentCity&&databaseRevision==revision()&&_state.value.preparedText==source&&source.isNotBlank()){
-                update{it.copy(preview=true,busy=false)};reloadMatches();return@launch
-            }
-            city=currentCity;databaseRevision=revision()
-            val rows=withContext(Dispatchers.IO){repository.preview(source,city)}
-            val found=withContext(Dispatchers.IO){rows.associate{it.key to repository.candidates(it.source,city)}}
             if(token!=preparingToken)return@launch
+            if(databaseRevision==revision()&&_state.value.preparedText==source&&source.isNotBlank()){
+                refreshMatches(currentCity,reopen=true);return@launch
+            }
+            val currentRevision=revision()
+            val (rows,found)=withContext(Dispatchers.IO){repository.previewWithMatches(source,currentCity)}
+            if(token!=preparingToken)return@launch
+            city=currentCity;databaseRevision=currentRevision
             token=UUID.randomUUID().toString()
             update{it.copy(rows=rows,matches=found,preparedText=source,preview=true,busy=false)}
         }catch(e:Exception){if(e is CancellationException)throw e;update{it.copy(busy=false,error=e.message)}}}
     }
     /** An unchecked batch is saved without catalogue or purchase writes. */
     fun enqueue(){
+        if(_state.value.busy)return
+        finishQuantities()
         val s=_state.value;if(s.busy||s.text.isBlank()&&s.rows.isEmpty())return
         searchJob?.cancel();matchesJob?.cancel()
         val id=s.activeQueueId?:UUID.randomUUID().toString()
@@ -138,7 +166,7 @@ class BulkProductViewModel(private val repository:BulkPurchaseRepository,private
         token=UUID.randomUUID().toString();city=-1L;databaseRevision=revision()
         update{BulkProductState(saveNew=defaultSaveNew,queue=queue,completed=completed)}
     }
-    fun back(){if(!_state.value.busy){searchJob?.cancel();update{if(it.choosing!=null)it.copy(choosing=null,searching=false)else it.copy(preview=false,error=null)}}}
+    fun back(){if(!_state.value.busy){finishQuantities();searchJob?.cancel();update{if(it.choosing!=null)it.copy(choosing=null,searching=false)else it.copy(preview=false,error=null)}}}
     fun selectFor(key:Int,product:ProductEntity?){
         if(_state.value.busy)return
         if(product!=null&&_state.value.matches[key].orEmpty().none{it.id==product.id&&it.stableId==product.stableId})return
@@ -148,11 +176,19 @@ class BulkProductViewModel(private val repository:BulkPurchaseRepository,private
     fun quantity(key:Int,value:String){
         if(_state.value.busy)return
         if(value.trim().replace(',','.').toDoubleOrNull()==0.0){remove(key);return}
+        editQuantity(key,value)
+    }
+    /** Keep intermediate input such as 0 and 0, until editing ends. */
+    fun editQuantity(key:Int,value:String){
+        if(_state.value.busy)return
         update{it.copy(rows=it.rows.map{r->if(r.key==key)r.copy(quantity=value.take(30))else r},error=null)}
     }
+    fun finishQuantity(key:Int){_state.value.rows.find{it.key==key}?.let{quantity(key,it.quantity)}}
+    private fun finishQuantities(){_state.value.rows.filter{it.quantity.trim().replace(',','.').toDoubleOrNull()==0.0}.forEach{remove(it.key)}}
     fun step(key:Int,delta:Int){
         val row=_state.value.rows.find{it.key==key}?:return
-        val next=((Quantities.parse(row.quantity)?:1.0)+delta).coerceAtMost(1_000_000_000.0)
+        val current=if(row.quantity.trim().replace(',','.').toDoubleOrNull()==0.0)0.0 else Quantities.parse(row.quantity)?:1.0
+        val next=Quantities.add(current,delta.toDouble()).coerceAtMost(1_000_000_000.0)
         if(next<=0)remove(key)else quantity(key,java.math.BigDecimal.valueOf(next).stripTrailingZeros().toPlainString().replace('.',','))
     }
     fun remove(key:Int){
@@ -186,7 +222,9 @@ class BulkProductViewModel(private val repository:BulkPurchaseRepository,private
             matches=if(product==null)it.matches else it.matches+(s.choosing to (listOf(product)+it.matches[s.choosing].orEmpty()).distinctBy{p->p.id}),error=null)}
     }
     fun add(shopId:Long?,branchId:Long?){
-        val s=_state.value;if(s.busy||!s.preview||s.choosing!=null)return
+        if(_state.value.busy||!_state.value.preview||_state.value.choosing!=null)return
+        finishQuantities()
+        val s=_state.value;if(!s.preview||s.rows.isEmpty())return
         update{it.copy(busy=true,error=null)}
         viewModelScope.launch{try{
             require(databaseRevision==revision()){"База восстановлена. Подготовьте список заново"}

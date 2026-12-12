@@ -51,18 +51,16 @@ class Usability320DataTest {
     @After fun close(){models.clear();Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();places.closeForTest();db.close()}
     private fun await(check:()->Boolean){val end=System.nanoTime()+20_000_000_000;while(!check()&&System.nanoTime()<end){Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(20));Thread.sleep(5)};assertTrue(check())}
 
-    @Test fun widgetEyePersistsForTheFamilyAndNeverChangesPurchases():Unit=runBlocking {
+    @Test fun cardPrivacyPersistsForTheFamilyAndNeverChangesPurchases():Unit=runBlocking {
         val id=products.saveWithLinks(ProductEntity(name="Личный товар",isWidgetPrivate=true),emptyList())
         val variant=products.variants.create(id,"Другая марка")
         basket.addProduct(variant,2.0,exactVariant=true)
         val before=db.shoppingListEntryDao().getAllSync()
-        val stable=db.productDao().getById(variant)!!.stableId
-        assertTrue(products.setWidgetPrivacy(stable,true,false))
-        assertFalse(products.setWidgetPrivacy(stable,true,false)) // Cached button is idempotent.
+        val card=db.productDao().getById(variant)!!
+        products.saveWithLinks(card.copy(isWidgetPrivate=false),products.getShopLinksForProductSync(variant))
         assertTrue(db.productDao().getAllSync().all{!it.isWidgetPrivate})
-        WidgetInteractionState.clear()
         assertFalse(ShoppingWidgetData(db,basket,places).rows().single().isPrivate)
-        assertTrue(products.setWidgetPrivacy(stable,false,true))
+        products.saveWithLinks(card.copy(isWidgetPrivate=true),products.getShopLinksForProductSync(variant))
         assertTrue(db.productDao().getAllSync().all{it.isWidgetPrivate})
         assertEquals(before,db.shoppingListEntryDao().getAllSync())
     }

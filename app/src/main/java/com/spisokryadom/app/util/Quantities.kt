@@ -1,6 +1,10 @@
 package com.spisokryadom.app.util
 import kotlin.math.round
 object Quantities {
+    /** Subtracting a step must not turn a valid 0.000001 remainder into a smaller Double. */
+    fun add(value:Double,delta:Double):Double =
+        java.math.BigDecimal.valueOf(value).add(java.math.BigDecimal.valueOf(delta)).toDouble()
+
     fun parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
         ?.takeIf { it.isFinite() && it >= 0.000001 && it <= 1_000_000_000.0 }
     fun valid(value: Double): Double {

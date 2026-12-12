@@ -1,0 +1,5 @@
+allprojects { tasks.withType(Test).configureEach {
+ include '**/AddPicker332DataTest.class', '**/AddPicker332UiTest.class', '**/QuickAdd241DataTest.class', '**/QuickAdd241UiTest.class', '**/Refine140DataTest.class', '**/Refine140UiTest.class', '**/UnifiedLists250DataTest.class', '**/UnifiedLists250UiTest.class', '**/ProductVariants290DataTest.class', '**/Audit201DataTest.class', '**/Audit201UiTest.class', '**/ProductFlowUiTest.class', '**/PurchasePlacesUiTest.class', '**/Audit270FlowsUiTest.class'
+ testLogging { exceptionFormat='full' }
+ afterSuite { d,r -> if(d.className!=null) println('PICKER332 '+d.className+' tests='+r.testCount+' failed='+r.failedTestCount) }
+} }

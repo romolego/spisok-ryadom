@@ -1,0 +1,4 @@
+allprojects { tasks.withType(Test).configureEach {
+ testLogging { exceptionFormat='full' }
+ afterSuite { d,r -> if(d.className!=null) println('FULL331 '+d.className+' tests='+r.testCount+' failed='+r.failedTestCount) }
+} }

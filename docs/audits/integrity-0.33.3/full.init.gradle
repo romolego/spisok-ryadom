@@ -1,0 +1,5 @@
+allprojects { tasks.withType(Test).configureEach {
+ jvmArgs '-XX:TieredStopAtLevel=1'
+ testLogging { exceptionFormat='full' }
+ afterSuite { d,r -> if(d.className!=null) println('AUDIT333 '+d.className+' tests='+r.testCount+' failed='+r.failedTestCount) }
+} }

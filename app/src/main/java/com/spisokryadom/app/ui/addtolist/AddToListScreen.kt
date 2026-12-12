@@ -1,5 +1,6 @@
 package com.spisokryadom.app.ui.addtolist
 import com.spisokryadom.app.ui.components.AppTextField
+import com.spisokryadom.app.ui.components.FieldHelp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import com.spisokryadom.app.ui.components.favoriteSurface
 import com.spisokryadom.app.ui.components.favoriteWeight
 import androidx.compose.material3.*
@@ -29,7 +31,7 @@ import com.spisokryadom.app.data.entity.ProductEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddToListScreen(onNavigateBack:()->Unit,preselectedShopId:Long?=null,preselectedBranchId:Long?=null,targetListId:Long?=null,viewModel:AddToListViewModel=viewModel(factory=AddToListViewModel.factory(preselectedShopId,preselectedBranchId,targetListId)),onCreateProduct:((String,Long?)->Unit)?=null,returnedProductId:Long=-1L,onReturnHandled:()->Unit={}){
+fun AddToListScreen(onNavigateBack:()->Unit,preselectedShopId:Long?=null,preselectedBranchId:Long?=null,targetListId:Long?=null,viewModel:AddToListViewModel=viewModel(factory=AddToListViewModel.factory(preselectedShopId,preselectedBranchId,targetListId)),onCreateProduct:((String,Long?)->Unit)?=null,returnedProductId:Long=-1L,onReturnHandled:()->Unit={},onOpenProduct:((Long)->Unit)?=null){
  val state by viewModel.uiState.collectAsStateWithLifecycle();val snack=remember{SnackbarHostState()}
  var bulkOpen by androidx.compose.runtime.saveable.rememberSaveable{mutableStateOf(false)}
  if(bulkOpen&&targetListId==null)BulkProductSheet(state.selectedShopId,preselectedBranchId.takeIf{state.selectedShopId==preselectedShopId},{bulkOpen=false},{bulkOpen=false;onNavigateBack()})
@@ -51,7 +53,7 @@ fun AddToListScreen(onNavigateBack:()->Unit,preselectedShopId:Long?=null,presele
        }
        if(state.addedItems.isEmpty())Text("Пока пусто",style=MaterialTheme.typography.bodySmall)
        else LazyColumn(Modifier.fillMaxWidth().heightIn(max=130.dp).testTag("add-list-current-items")){
-        items(state.addedItems,key={it.id}){row->Row(Modifier.fillMaxWidth().padding(vertical=3.dp)){
+        items(state.addedItems,key={it.id}){row->Row(Modifier.fillMaxWidth().clickable(enabled=onOpenProduct!=null&&!state.isLoading){focus.clearFocus();onOpenProduct?.invoke(row.productId)}.padding(vertical=3.dp)){
          Text(row.name,Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
          Text(row.quantity,style=MaterialTheme.typography.labelLarge)
         }}
@@ -60,23 +62,29 @@ fun AddToListScreen(onNavigateBack:()->Unit,preselectedShopId:Long?=null,presele
      }
     }
     item(key="shop"){ShopChoiceField(state.shops,state.selectedShopId,viewModel::onShopSelected,enabled=!state.isLoading&&!state.isShopLocked,onCreate=viewModel::createShop,creationError=state.shopCreationError,onCreationOpenChanged={shopCreationOpen=it})}
-    item(key="query"){AppTextField(state.searchQuery,viewModel::onSearchQueryChanged,label={Text("Название товара")},singleLine=true,enabled=!state.isLoading,modifier=Modifier.fillMaxWidth())}
+    item(key="query"){Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+     AppTextField(state.searchQuery,viewModel::onSearchQueryChanged,label={Text("Название товара")},singleLine=true,enabled=!state.isLoading,modifier=Modifier.weight(1f))
+     FieldHelp("Название товара","Введите название, чтобы добавить новый.")
+    }}
     if(state.selectedProduct==null&&(state.searchResults.isNotEmpty()||state.searchQuery.isBlank()&&state.browseProducts))item(key="candidates"){
      OutlinedCard(Modifier.fillMaxWidth()) {
       LazyColumn(Modifier.fillMaxWidth().heightIn(max=listHeight).testTag("add-candidates")) {
        if(state.favoriteResults.isNotEmpty()) {
         item(key="favorites-title"){com.spisokryadom.app.ui.components.FavoriteBlock(Modifier.fillMaxWidth()){Text("Избранные",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)}}
-        items(state.favoriteResults,key={"favorite_${it.id}"}){p->com.spisokryadom.app.ui.components.FavoriteBlock(Modifier.fillMaxWidth()){AddCandidate(p,state,"favorite",{focus.clearFocus();viewModel.selectProduct(p)},{viewModel.quickAdd(p)},{viewModel.quickDecrease(p)})}}
+        items(state.favoriteResults,key={"favorite_${it.id}"}){p->com.spisokryadom.app.ui.components.FavoriteBlock(Modifier.fillMaxWidth()){AddCandidate(p,state,"favorite",{focus.clearFocus();viewModel.selectProduct(p)},{viewModel.quickAdd(p)},{viewModel.quickDecrease(p)},onOpenProduct)}}
        }
        if(state.searchQuery.isBlank()&&state.searchResults.isNotEmpty())item(key="all-title"){Text("Все товары",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.titleSmall)}
-       items(state.searchResults,key={"product_${it.id}"}){p->AddCandidate(p,state,"all",{focus.clearFocus();viewModel.selectProduct(p)},{viewModel.quickAdd(p)},{viewModel.quickDecrease(p)})}
-       if(state.searchResults.isEmpty()&&!state.isSearching)item(key="empty"){Text("Пока нет подходящих товаров. Введите название, чтобы добавить новый.",Modifier.padding(12.dp),style=MaterialTheme.typography.bodyMedium)}
+       items(state.searchResults,key={"product_${it.id}"}){p->AddCandidate(p,state,"all",{focus.clearFocus();viewModel.selectProduct(p)},{viewModel.quickAdd(p)},{viewModel.quickDecrease(p)},onOpenProduct)}
+       if(state.searchResults.isEmpty()&&!state.isSearching)item(key="empty"){Text("Пока нет подходящих товаров.",Modifier.padding(12.dp),style=MaterialTheme.typography.bodyMedium)}
       }
      }
     }
     state.selectedProduct?.let{p->item(key="selected"){
      OutlinedCard(Modifier.fillMaxWidth()) {Column(Modifier.padding(12.dp)){
-      com.spisokryadom.app.ui.components.ProductCandidateTitle(p,style=MaterialTheme.typography.titleMedium)
+      Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+       Box(Modifier.weight(1f)){com.spisokryadom.app.ui.components.ProductCandidateTitle(p,style=MaterialTheme.typography.titleMedium)}
+       ProductCardButton(p,!state.isLoading,onOpenProduct)
+      }
       Text("Выбран",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
       if(state.variantOptions.size>1)com.spisokryadom.app.ui.components.DropdownSelector("Вариант",state.variantOptions,state.variantOptions.find{it.product.id==p.id},{it.label},{it?.let{viewModel.selectVariant(it.product)}},allowNone=false)
 
@@ -106,7 +114,7 @@ fun AddToListScreen(onNavigateBack:()->Unit,preselectedShopId:Long?=null,presele
  }
 }
 @Composable
-private fun AddCandidate(p:ProductEntity,state:AddToListUiState,section:String,onSelect:()->Unit,onAdd:()->Unit,onDecrease:()->Unit) {
+private fun AddCandidate(p:ProductEntity,state:AddToListUiState,section:String,onSelect:()->Unit,onAdd:()->Unit,onDecrease:()->Unit,onOpenProduct:((Long)->Unit)?) {
  val pending=state.pendingProductLabels[p.id]
  val background by animateColorAsState(if(pending!=null)MaterialTheme.colorScheme.primary.copy(alpha=.08f)else androidx.compose.ui.graphics.Color.Transparent,label="purchase-added")
  Row(Modifier.fillMaxWidth().background(background).animateContentSize().testTag("candidate-$section-${p.id}").clickable(enabled=!state.isLoading&&!state.isSearching,onClick=onSelect).padding(start=12.dp,top=6.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -120,8 +128,16 @@ private fun AddCandidate(p:ProductEntity,state:AddToListUiState,section:String,o
    }
    (if(pending==null)state.productContexts else state.productContextsWithoutQuantity)[p.id]?.takeIf{it.isNotBlank()}?.let{Text(it,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
   }
+  ProductCardButton(p,!state.isLoading&&!state.isSearching,onOpenProduct)
   if(pending!=null)IconButton(onClick=onDecrease,enabled=!state.isLoading&&!state.isSearching){Icon(androidx.compose.material.icons.Icons.Filled.Remove,"Уменьшить: ${p.name}")}
   IconButton(onClick=onAdd,enabled=!state.isLoading&&!state.isSearching){Icon(if(pending!=null)Icons.Filled.Add else Icons.Filled.AddShoppingCart,if(pending!=null)"Добавить ещё: ${p.name}"else "Добавить: ${p.name}")}
+ }
+}
+@Composable
+private fun ProductCardButton(product:ProductEntity,enabled:Boolean,onOpenProduct:((Long)->Unit)?){
+ if(onOpenProduct!=null){
+  val focus=androidx.compose.ui.platform.LocalFocusManager.current
+  IconButton(onClick={focus.clearFocus();onOpenProduct(product.id)},enabled=enabled){Icon(Icons.AutoMirrored.Filled.OpenInNew,"Карточка товара: ${product.name}")}
  }
 }
 

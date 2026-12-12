@@ -158,7 +158,7 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
         val entry = requireGoalEntry(entryId, expectedListId)
         if (entry.isBought) return@withTransaction
         // Unlike the regular basket, a target's last unit remains an editable plan.
-        val next = entry.quantity + delta
+        val next = Quantities.add(entry.quantity, delta)
         if (next <= 0.0) return@withTransaction
         val quantity = Quantities.valid(next)
         entries.update(entry.copy(quantity = quantity, updatedAt = System.currentTimeMillis()))
@@ -166,7 +166,7 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
 
     suspend fun setBought(entryId: Long, bought: Boolean, expectedListId: Long? = null) = db.withTransaction {
         requireGoalEntry(entryId, expectedListId)
-        if (bought) entries.markBought(entryId) else entries.markNotBought(entryId)
+        if (bought) shopping.markBought(entryId) else shopping.markNotBought(entryId)
     }
 
     suspend fun toggleUrgent(entryId: Long, expectedListId: Long? = null) = db.withTransaction {
@@ -205,8 +205,8 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
         val rows = requireOwners(ids.associateWith { listId })
         rows.forEach {
             if (delete) entries.deleteById(it.id)
-            else if (bought == true) entries.markBought(it.id)
-            else entries.markNotBought(it.id)
+            else if (bought == true) shopping.markBought(it.id)
+            else shopping.markNotBought(it.id)
         }
         if (delete) db.productDao().deleteUnusedTemporary()
     }

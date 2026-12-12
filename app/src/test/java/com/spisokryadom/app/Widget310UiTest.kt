@@ -48,7 +48,7 @@ class Widget310UiTest {
     private fun await(ms:Long=10_000,test:()->Boolean){val end=System.nanoTime()+ms*1_000_000;while(!test()&&System.nanoTime()<end){Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));Thread.sleep(10)};assertTrue(test())}
     @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag") // Pre-33 Robolectric registration only; production uses its private manifest receiver.
     @Before fun seed():Unit=runBlocking {
-        prefs.edit().clear().commit();app.getSharedPreferences("product_card_drafts",0).edit().clear().commit();WidgetInteractionState.clear();WidgetPurchaseMotion.clear()
+        prefs.edit().clear().commit();app.getSharedPreferences("product_card_drafts",0).edit().clear().commit();WidgetPurchaseMotion.clear()
         db.shoppingListEntryDao().deleteAll();db.goalListDao().deleteAll();db.productDao().deleteAll();db.shopDao().deleteAll()
         WidgetSettings(mode=com.spisokryadom.app.ui.shoppinglist.ViewMode.FLAT).save(prefs)
         val a=app.container.productRepository.saveWithLinks(ProductEntity(name="Личный товар",defaultUnit="упак",isWidgetPrivate=true),emptyList())
@@ -58,7 +58,7 @@ class Widget310UiTest {
         if(android.os.Build.VERSION.SDK_INT>=33)app.registerReceiver(receiver,filter,Context.RECEIVER_NOT_EXPORTED)
         else {@Suppress("DEPRECATION") app.registerReceiver(receiver,filter)}
     }
-    @After fun close(){app.unregisterReceiver(receiver);factories.forEach{it.onDestroy()};WidgetInteractionState.clear();WidgetPurchaseMotion.clear();app.container.locations.closeForTest();db.close();org.robolectric.util.ReflectionHelpers.setStaticField(AppDatabase::class.java,"INSTANCE",null)}
+    @After fun close(){app.unregisterReceiver(receiver);factories.forEach{it.onDestroy()};WidgetPurchaseMotion.clear();app.container.locations.closeForTest();db.close();org.robolectric.util.ReflectionHelpers.setStaticField(AppDatabase::class.java,"INSTANCE",null)}
     private fun factory(id:Int=310)=ShoppingWidgetFactory(app,id).also{it.onCreate();factories.add(it)}
     private fun rv(f:ShoppingWidgetFactory,id:Long)=f.getViewAt((0 until f.count).single{f.getItemId(it)==id})!!
     private fun view(f:ShoppingWidgetFactory,id:Long)=rv(f,id).apply(app,FrameLayout(app))
@@ -98,7 +98,7 @@ class Widget310UiTest {
         val revealed=view(f,secret);assertTrue(title(revealed).contains("Личный товар"))
         assertEquals("2 упак",revealed.findViewById<TextView>(R.id.widget_item_detail).text.toString())
         assertTrue(allText(view(other,secret)).contains("Личный товар"));shot("revealed",revealed)
-        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));WidgetInteractionState.clear();WidgetPurchaseMotion.clear()
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));WidgetPurchaseMotion.clear()
         f.onDataSetChanged();assertTrue(title(view(f,secret)).contains("Личный товар"))
         assertTrue(data.visibility(data.rows().single{it.id==secret},false))
         f.onDataSetChanged();assertFalse(allText(view(f,secret)).contains("Личный товар"));assertEquals(before,db.shoppingListEntryDao().getAllSync())
@@ -108,7 +108,7 @@ class Widget310UiTest {
         val action=ShoppingWidgetProvider.privacyIntent(row).setComponent(ComponentName(app,ShoppingWidgetProvider::class.java)).setAction(ShoppingWidgetProvider.ACTION)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,310).putExtra("database",DatabaseRevision.current(app))
         assertFalse(action.extras!!.keySet().any{action.extras!!.get(it).toString().contains("Личный товар")})
-        WidgetInteractionState.clear();WidgetPurchaseMotion.clear() // Simulate loss of the old process with a cached launcher row.
+        WidgetPurchaseMotion.clear() // Simulate loss of the old process with a cached launcher row.
         val host=FrameLayout(app)
         val root=ShoppingWidgetProvider.views(app,310).apply(app,host);host.addView(root)
         val list=root.findViewById<ListView>(R.id.widget_list)
@@ -129,7 +129,7 @@ class Widget310UiTest {
         assertTrue(list.getChildAt(index).findViewById<View>(R.id.widget_privacy).performClick())
         await{runBlocking{!db.shoppingListEntryDao().getById(secret)!!.widgetHidden}}
         f.onDataSetChanged();assertTrue(title(view(f,secret)).contains("Личный товар"))
-        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));WidgetInteractionState.clear();WidgetPurchaseMotion.clear();f.onDataSetChanged();assertTrue(title(view(f,secret)).contains("Личный товар"))
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));WidgetPurchaseMotion.clear();f.onDataSetChanged();assertTrue(title(view(f,secret)).contains("Личный товар"))
         assertEquals(before.map{if(it.id==secret)it.copy(widgetHidden=false)else it},db.shoppingListEntryDao().getAllSync());assertTrue(db.productDao().getByStableId(row.productStableId)!!.isWidgetPrivate);assertNull(Shadows.shadowOf(app).nextStartedActivity)
     }
     @Test fun realRemoteViewsAnimateDownWithoutBlockingAnotherPurchase():Unit=runBlocking {

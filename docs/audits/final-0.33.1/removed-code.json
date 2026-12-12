@@ -1,0 +1,41 @@
+{
+  "removedProduction": [
+    "app/src/main/java/com/spisokryadom/app/widget/WidgetInteractionState.kt",
+    "ShoppingWidgetProvider.peekIntent"
+  ],
+  "replacementCoverage": [
+    "Audit331MotionTest: 3 methods x 2 SDKs",
+    "Audit311WidgetTest.obsoletePeekAndPermanentPrivacyBroadcastsCannotChangePurchases: 1 method x 2 SDKs",
+    "Existing current WidgetQueue330DataTest and Widget310UiTest retained"
+  ],
+  "removedExecutedCases": 12,
+  "methods": [
+    "revealExpiresAndCannotLeakToAnotherWidgetPurchaseOrRevision",
+    "repeatedTapDoesNotExtendPeekAndStaleTimeoutCannotHideNewPeek",
+    "processLossDatabaseReplacementAndSettingsChangeAllConceal",
+    "commitImmediatelyChangesCheckmarkWhileMotionRetainsPositionThenSettles",
+    "rapidDifferentChecksAndExpiredMotionCannotLeaveGhostRows",
+    "hideBoughtRetainsDepartingRowOnlyDuringTransitionAndUsesCurrentPrivacy"
+  ],
+  "sdk": [
+    28,
+    35
+  ],
+  "removedTestClass": "Widget310StateTest",
+  "reason": "No production callers of timed reveal/motion remain; 0.33 uses persisted entry disclosure and WidgetPurchaseMotion. Receiver rejection of legacy peek/private actions is preserved and tested.",
+  "removedOtherUnusedMethods": [
+    "ProductCardViewModel.updatePhotoUri",
+    "ProductRepository.setWidgetPrivacy",
+    "ProductRepository.observeAvailability",
+    "ProductRepository.getShopLinksForShop",
+    "ProductShopLinkDao.getLinksForShop",
+    "ProductShopLinkDao.deleteAllForProduct",
+    "ProductInputDao.observeDepartments",
+    "ProductVariantDao.observePhotos",
+    "RetailStructureDao.productDepartment",
+    "ShopBranchDao.observePriorities",
+    "UnitDao.getByName",
+    "ProductVariantsRepository.label"
+  ],
+  "retainedCompatibility": "All Room migration definitions, historical JSON schemas, fixtures, legacy backup readers and stored compatibility fields"
+}

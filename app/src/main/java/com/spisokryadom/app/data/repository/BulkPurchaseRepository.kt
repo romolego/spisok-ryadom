@@ -12,22 +12,29 @@ data class BulkProductRow(val key:Int,val source:String,val name:String=source,v
 
 class BulkPurchaseRepository(private val db:AppDatabase,private val basket:ShoppingListRepository,private val locations:LocationRepository) {
     suspend fun cityId()=locations.currentId()
-    suspend fun product(id:Long)=com.spisokryadom.app.domain.variantNames(db.productDao().getAllSync(),db.productVariantDao().variants()).find{it.id==id&&!it.isTemporary}
     suspend fun committed(token:String)=db.productInputDao().run(token)!=null
-    suspend fun candidates(query:String,cityId:Long):List<ProductEntity> {
+    internal suspend fun available(cityId:Long):List<ProductEntity> = db.withTransaction {
         val variants=db.productVariantDao().variants()
         val disabled=db.productVariantDao().cities().filter{it.cityId==cityId&&!it.enabled}.map{it.productId}.toSet()
-        val products=com.spisokryadom.app.domain.variantNames(db.productDao().getAllSync().filter{!it.isTemporary&&it.id !in disabled},variants)
+        com.spisokryadom.app.domain.variantNames(db.productDao().getAllSync().filter{!it.isTemporary&&it.id !in disabled},variants)
+    }
+    suspend fun candidates(query:String,cityId:Long):List<ProductEntity> = candidates(query,available(cityId))
+    internal fun candidates(query:String,products:List<ProductEntity>):List<ProductEntity> {
         val ranked=FuzzySearch.rank(products,query,{it.name})
         val words=FuzzySearch.normalize(query).split(Regex("[\\s-]+" )).filter{it.length>=3}.distinct()
         val related=if(words.size>1)words.flatMap{word->FuzzySearch.rank(products,word,{it.name})}else emptyList()
         return (ranked+related).distinctBy{it.id}
     }
-    suspend fun preview(text:String,cityId:Long):List<BulkProductRow> = db.withTransaction {
-        BulkProductInput.split(text).mapIndexed{index,name->
-            val exact=candidates(name,cityId).filter{FuzzySearch.normalize(it.name)==FuzzySearch.normalize(name)}.singleOrNull()
+    suspend fun preview(text:String,cityId:Long):List<BulkProductRow> = previewWithMatches(text,cityId).first
+    internal suspend fun previewWithMatches(text:String,cityId:Long):Pair<List<BulkProductRow>,Map<Int,List<ProductEntity>>> {
+        val names=BulkProductInput.split(text)
+        val products=available(cityId)
+        val matches=names.indices.associateWith{candidates(names[it],products)}
+        val rows=names.mapIndexed{index,name->
+            val exact=matches.getValue(index).filter{FuzzySearch.normalize(it.name)==FuzzySearch.normalize(name)}.singleOrNull()
             BulkProductRow(index,name,exact?.name?:name,exact?.id,exact?.stableId,exact!=null)
         }
+        return rows to matches
     }
     suspend fun add(token:String,rows:List<BulkProductRow>,cityId:Long,choice:ShopChoice,shopId:Long?,branchId:Long?,saveNew:Boolean,fallbackUnit:String,expectedGeneration:Long):Boolean =
         ProductEditorTransactions.inGeneration(expectedGeneration){db.withTransaction {

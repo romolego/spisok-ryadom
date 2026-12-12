@@ -9,6 +9,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -19,12 +21,18 @@ import com.spisokryadom.app.data.entity.ProductPhotoEntity
 import com.spisokryadom.app.util.PhotoStore
 import kotlinx.coroutines.*
 
+private val PhotoDraftSaver=listSaver<ProductPhotoEntity,Any>(
+ save={listOf(it.productId,it.position,it.uri,it.caption)},
+ restore={ProductPhotoEntity(it[0] as Long,it[1] as Int,it[2] as String,it[3] as String)}
+)
+
 @Composable
 fun ProductPhotos(photos:List<ProductPhotoEntity>,enabled:Boolean,onPhotos:(List<ProductPhotoEntity>)->Unit,onBusy:(Boolean)->Unit,
- directory:String="product_photos",photoTitle:String="Фото товара",beforePhotos:@Composable ()->Unit={},toolbar:@Composable RowScope.(()->Unit,()->Unit)->Unit){
+ directory:String="product_photos",photoTitle:String="Фото товара",ownerKey:String=directory,beforePhotos:@Composable ()->Unit={},toolbar:@Composable RowScope.(()->Unit,()->Unit)->Unit){
  var viewing by androidx.compose.runtime.saveable.rememberSaveable{mutableStateOf<Int?>(null)}
  viewing?.let{index->ProductPhotoViewer(photos,index){viewing=null}}
- var editing by remember{mutableStateOf<Int?>(null)}
+ var editing by rememberSaveable{mutableStateOf<String?>(null)}
+ var editingOwner by rememberSaveable{mutableStateOf(ownerKey)}
  BranchPhotoEditor("",onChange={uri->if(uri!=null&&photos.size<5&&photos.none{it.uri==uri})onPhotos(photos+ProductPhotoEntity(0,photos.size,uri))},onBusyChange=onBusy,directory=directory,compact=true,showTitle=false,enabled=enabled,toolbar={gallery,camera->
   toolbar({if(photos.size<5)gallery()},{if(photos.size<5)camera()})
  })
@@ -39,15 +47,17 @@ fun ProductPhotos(photos:List<ProductPhotoEntity>,enabled:Boolean,onPhotos:(List
     else Box(Modifier.size(160.dp),contentAlignment=Alignment.Center){Icon(Icons.Filled.BrokenImage,"Фото недоступно")}
     Row(Modifier.padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
      Text(photo.caption.ifBlank{if(index==0)"Основное фото"else "Фото ${index+1}"},Modifier.weight(1f),style=MaterialTheme.typography.labelSmall,maxLines=2)
-     IconButton(onClick={editing=index},enabled=enabled,modifier=Modifier.size(32.dp)){Icon(Icons.Filled.Edit,"Изменить фото ${index+1}",Modifier.size(16.dp))}
+     IconButton(onClick={editingOwner=ownerKey;editing=photo.uri},enabled=enabled,modifier=Modifier.size(32.dp)){Icon(Icons.Filled.Edit,"Изменить фото ${index+1}",Modifier.size(16.dp))}
     }
    }
   }
  }
- editing?.takeIf{it in photos.indices}?.let{index->
-  var draft by remember(index,photos[index]){mutableStateOf(photos[index])}
-  var deleted by remember{mutableStateOf(false)};var busy by remember{mutableStateOf(false)}
-  var position by remember(index){mutableStateOf(index)}
+ // Keep the original identity: an external reorder/removal must not retarget the editor.
+ val editingIndex=editing?.takeIf{editingOwner==ownerKey}?.let{uri->photos.indexOfFirst{it.uri==uri}.takeIf{it>=0}}
+ editingIndex?.let{index->
+  var draft by rememberSaveable(editingOwner,editing,stateSaver=PhotoDraftSaver){mutableStateOf(photos[index])}
+  var deleted by rememberSaveable(editingOwner,editing){mutableStateOf(false)};var busy by remember{mutableStateOf(false)}
+  var position by rememberSaveable(editingOwner,editing){mutableIntStateOf(index)}
   EditorSheet("Фото ${index+1}",{if(!busy)editing=null},busy=busy,actions={
    TextButton(onClick={editing=null},enabled=!busy){Text("Отмена")}
    Button(onClick={val next=photos.toMutableList();next.removeAt(index);if(!deleted)next.add(position.coerceAtMost(next.size),draft);onPhotos(next);editing=null},enabled=!busy){Text("Применить")}

@@ -25,6 +25,7 @@ import com.spisokryadom.app.data.repository.ClassifierRepository
 import com.spisokryadom.app.data.repository.ProductRepository
 import com.spisokryadom.app.data.repository.ShopRepository
 import com.spisokryadom.app.ui.shoppinglist.ShoppingListViewModel
+import com.spisokryadom.app.util.ProductCreationDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,9 @@ data class SettingsUiState(
     val exportLaunched:Boolean=false,
     val pendingImportPath:String?=null,
     val importSummary:String?=null,
+    val presetGroupId:Long?=null,
+    val presetRecipientId:Long?=null,
+    val presetBusy:Boolean=false,
     val resetCompleted:Boolean=false,
     val resetInProgress:Boolean=false
 )
@@ -96,7 +100,8 @@ class SettingsViewModel(
 
     private val _uiState = MutableStateFlow(SettingsUiState(
         pendingExportPath=savedState["pending_export_path"],exportLaunched=savedState["export_launched"]?:false,
-        pendingImportPath=savedState["pending_import_path"],importSummary=savedState["import_summary"]))
+        pendingImportPath=savedState["pending_import_path"],importSummary=savedState["import_summary"],
+        presetGroupId=savedState["group_preset_id"],presetRecipientId=savedState["group_preset_recipient"]))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
     // Activity results may return to a new process. Keep only small file references in its Bundle.
     private fun rememberPendingState(state:SettingsUiState){
@@ -109,6 +114,36 @@ class SettingsViewModel(
     private fun editCatalogue(block:suspend()->Unit){viewModelScope.launch(Dispatchers.IO+errors){
         com.spisokryadom.app.data.repository.ProductEditorTransactions.inGeneration(sessionGeneration,block)
     }}
+
+    private fun rememberGroupPreset(state:SettingsUiState){
+        savedState["group_preset_id"]=state.presetGroupId
+        savedState["group_preset_recipient"]=state.presetRecipientId
+        _uiState.value=state
+    }
+    fun openGroupPreset(groupId:Long,recipientId:Long?){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetGroupId=groupId,presetRecipientId=recipientId))
+    }
+    fun changeGroupPresetRecipient(recipientId:Long?){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetRecipientId=recipientId))
+    }
+    fun dismissGroupPreset(){
+        if(_uiState.value.presetBusy)return
+        rememberGroupPreset(_uiState.value.copy(presetGroupId=null,presetRecipientId=null))
+    }
+    fun saveGroupPreset(){
+        val state=_uiState.value
+        val groupId=state.presetGroupId?:return
+        if(state.presetBusy)return
+        _uiState.value=state.copy(presetBusy=true)
+        setGroupDefaultRecipient(groupId,state.presetRecipientId){saved->
+            val latest=_uiState.value
+            rememberGroupPreset(latest.copy(presetBusy=false,
+                presetGroupId=if(saved)null else latest.presetGroupId,
+                presetRecipientId=if(saved)null else latest.presetRecipientId))
+        }
+    }
 
     fun prepareExport() {
         if(_uiState.value.isLoading||_uiState.value.pendingExportPath!=null)return
@@ -229,7 +264,17 @@ class SettingsViewModel(
     }
     fun favoriteGroup(id:Long,value:Boolean){editCatalogue{classifierRepository.favoriteGroup(id,value)}}
     fun favoriteDepartment(id:Long,value:Boolean){editCatalogue{shopRepository.favoriteDepartmentType(id,value)}}
-    fun setMissingUnit(value:String){prefs.edit().putString(com.spisokryadom.app.util.ProductCreationDefaults.UNIT,com.spisokryadom.app.util.Quantities.unit(value)).apply()}
+    fun setMissingUnit(value:String){
+        val normalized=com.spisokryadom.app.util.Quantities.unit(value)
+        if(!ProductCreationDefaults.validUnit(normalized)){
+            _uiState.value=_uiState.value.copy(message="Проверьте единицу по умолчанию. Допустимо до 80 символов")
+            return
+        }
+        val edit=prefs.edit().putString(ProductCreationDefaults.UNIT,normalized)
+        // A dictionary edit can write the first unit while filling missing fields is still off.
+        if(!prefs.contains(ProductCreationDefaults.ENABLED))edit.putBoolean(ProductCreationDefaults.ENABLED,ProductCreationDefaults.read(prefs).fillMissing)
+        edit.apply()
+    }
     fun setAutoSaveProductCards(value:Boolean){
         prefs.edit().putBoolean(com.spisokryadom.app.util.ProductEditingPreferences.KEY,value).commit()
         if(!value)viewModelScope.launch{com.spisokryadom.app.data.repository.ProductEditorTransactions.locked{
@@ -396,6 +441,9 @@ class SettingsViewModel(
 
     fun renameUnit(unit: UnitEntity, newName: String) {
         editCatalogue {
+            if(ProductCreationDefaults.read(prefs).missingUnit==com.spisokryadom.app.util.Quantities.unit(unit.name)){
+                require(ProductCreationDefaults.validUnit(com.spisokryadom.app.util.Quantities.unit(newName))){"Проверьте единицу по умолчанию. Допустимо до 80 символов"}
+            }
             classifierRepository.renameUnitAndProducts(unit,newName)
             if(com.spisokryadom.app.util.ProductCreationDefaults.read(prefs).missingUnit==com.spisokryadom.app.util.Quantities.unit(unit.name))setMissingUnit(newName)
         }

@@ -136,6 +136,7 @@ class ProductCardViewModel(
     private val draftKey get()=if(productId<0)"new_$preselectedShopId"+(if(initialName.isBlank())""else "_search_"+java.util.UUID.nameUUIDFromBytes(initialName.trim().toByteArray(Charsets.UTF_8)))else "product_$productId"
     private val restoredDraft=if(autoSaveEnabled())draftPreferences?.getString(draftKey,null)?.let{runCatching{ProductEditDraft.decode(it)}.getOrNull()}?.takeIf{it.autoPersist}else null
     private var editorStableId=restoredDraft?.stableId?:java.util.UUID.randomUUID().toString()
+    val photoOwnerKey:String get()=editorStableId
     private var duplicateAllowed=restoredDraft?.allowDuplicate?:false
     private val visitedVariants=mutableMapOf<Long,ProductEditDraft>()
     private var closed=false
@@ -463,10 +464,6 @@ class ProductCardViewModel(
     }
 
     fun photoBusy(value:Boolean){edit { latest->latest.copy(isPhotoBusy=value) }}
-    fun updatePhotoUri(uri: String) {
-        edit { latest->val photos=latest.photos.toMutableList();if(uri.isBlank()){if(photos.isNotEmpty())photos.removeAt(0)}else if(photos.isEmpty())photos.add(com.spisokryadom.app.data.entity.ProductPhotoEntity(0,0,uri))else photos[0]=photos[0].copy(uri=uri);latest.copy(photoUri=photos.firstOrNull()?.uri.orEmpty(),photos=photos) }
-    }
-
     fun updatePhotos(photos:List<com.spisokryadom.app.data.entity.ProductPhotoEntity>){
         require(photos.size<=5)
         edit{it.copy(photos=photos.mapIndexed{i,p->p.copy(position=i)},photoUri=photos.firstOrNull()?.uri.orEmpty())}
@@ -488,7 +485,8 @@ class ProductCardViewModel(
             val available=productRepository.branchAvailability(id).map{it.branchId}.toSet()
             val raw=visitedVariants[id]?:ProductDraftStore.find(draftPreferences,p.stableId)
             val rule=productRepository.input.department(id)
-            val next=raw?.applyTo(common)?:common.copy(departmentExplicitShops=emptySet(),defaultDepartmentTypeId=rule?.typeId,defaultDepartmentChosen=rule!=null,defaultDepartmentDirty=false,departmentManuallySet=true,unitManuallySet=true,categoryManuallySet=true,defaultUnit=p.defaultUnit.orEmpty(),defaultQuantity=p.defaultQuantity?.let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}.orEmpty(),
+            val target=common.copy(defaultDepartmentTypeId=rule?.typeId,defaultDepartmentChosen=rule!=null)
+            val next=raw?.applyTo(target)?:target.copy(departmentExplicitShops=emptySet(),defaultDepartmentDirty=false,departmentManuallySet=true,unitManuallySet=true,categoryManuallySet=true,defaultUnit=p.defaultUnit.orEmpty(),defaultQuantity=p.defaultQuantity?.let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}.orEmpty(),
                 note=p.note.orEmpty(),purchaseType=p.purchaseType,sellerUrl=p.sellerUrl.orEmpty(),productUrl=p.productUrl.orEmpty(),photoUri=p.photoUri.orEmpty(),photos=productRepository.variants.photos(id),priceValue=p.priceValue?.toString().orEmpty(),priceDate=p.priceDate.orEmpty(),preferCityShopOrder=p.preferCityShopOrder,
                 shopLinks=links.map{ShopLinkUi(it,shops[it.shopId]?.name.orEmpty(),departments[it.departmentId]?.name)},pendingShopLinks=emptyList(),pendingDepartments=emptyList(),
                 branchSelections=links.filter{it.restrictBranches}.associate{l->l.shopId to available.filter{branches[it]?.shopId==l.shopId}.toSet()},

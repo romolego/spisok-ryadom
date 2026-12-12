@@ -80,7 +80,6 @@ class ProductVariantsRepository(private val db:AppDatabase,private val edits:Cat
   dao.clearPhotos(id);photos.forEachIndexed{i,p->dao.insertPhoto(p.copy(productId=id,position=i))}
   db.productDao().update(product.copy(photoUri=photos.firstOrNull()?.uri))
  }
- suspend fun label(id:Long)=dao.variant(id)?.label
  suspend fun remove(id:Long)=withCatalogueEdits(db,edits){db.withTransaction{
   val variant=dao.variant(id)?:error("Вариант удалён")
   require(variant.productId!=variant.familyId){"Первый вариант сохраняет идентичность товара. Можно отключить его для города"}

@@ -84,6 +84,10 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
     private var cityGroupKey=java.util.UUID.randomUUID().toString()
     private val cityDrafts=linkedMapOf<Long,ShopCardUiState>()
     private val cityProfileIds=mutableMapOf<Long,Long>()
+    // Unsaved profiles all have shop ID -1, but their galleries belong to separate cities.
+    private fun photoKey(id:Long,city:Long)=if(id>0)"photos-$id" else "photos-new-$city"
+    private fun draftPhotos(id:Long,city:Long,fallback:String="[]")=
+        com.spisokryadom.app.util.ShopPhotos.decode(handle.get<String>(photoKey(id,city))?:fallback)
     private var commonDepartments:List<ShopDepartmentEntity>?=null
     private val pendingNetworkNames=mutableMapOf<Long,String>()
     private fun visibleNetworks(values:List<com.spisokryadom.app.data.entity.RetailNetworkEntity>)=
@@ -112,17 +116,23 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
     }
     private suspend fun loadProfile(shop:ShopEntity){
         currentShopId=shop.id;cityProfileIds[shop.cityId]=shop.id
+        _uiState.value=shared(readProfile(shop))
+    }
+    private suspend fun readProfile(shop:ShopEntity):ShopCardUiState {
         val networks=visibleNetworks(shopRepository.networks().first());val venues=shopRepository.venues().first()
         val types=shopRepository.departmentTypes().first();val names=shopRepository.getDistinctDepartmentNames().first()
-        _uiState.value=_uiState.value.copy(networks=networks,venues=venues,departmentTypes=types,allDepartmentNames=names,isNew=false,name=shop.name,iconKey=shop.iconKey,logoUri=shop.logoUri,
+        return _uiState.value.copy(networks=networks,venues=venues,departmentTypes=types,allDepartmentNames=names,isNew=false,name=shop.name,iconKey=shop.iconKey,logoUri=shop.logoUri,
             purchaseMode=shopRepository.purchaseMode(shop.id),networkId=shop.networkId,networkName=pendingNetworkNames[shop.networkId].orEmpty(),
             shoppingBackground=shop.shoppingBackground,purchaseBackground=shop.purchaseBackground,address=shop.address.orEmpty(),
-            photos=com.spisokryadom.app.util.ShopPhotos.decode(handle.get<String>("photos-${shop.id}")?:shop.photosJson),note=shop.note.orEmpty(),cityId=shop.cityId,isFavorite=shop.isFavorite,displayOrder=shop.displayOrder.toString(),
+            photos=draftPhotos(shop.id,shop.cityId,shop.photosJson),note=shop.note.orEmpty(),cityId=shop.cityId,isFavorite=shop.isFavorite,displayOrder=shop.displayOrder.toString(),
             showUrgentInCollapsed=booleanToOverride(shop.showUrgentInCollapsed),boostUrgentShop=booleanToOverride(shop.boostUrgentShop),
             branches=shopRepository.branches(shop.id),departments=shopRepository.getDepartmentsByShopIdSync(shop.id),
             pendingDepartments=emptyList(),venueEdits=emptyMap(),isLoading=false,error=null)
-        _uiState.value=shared(_uiState.value)
     }
+    private fun newCityDraft(before:ShopCardUiState,id:Long)=
+        before.copy(isNew=true,cityId=id,address="",photos=draftPhotos(-1,id),branches=emptyList(),venueEdits=emptyMap(),departments=emptyList(),
+            pendingDepartments=departmentSpecs(before).mapIndexed{i,group->PendingDepartment(nextTempId++,group.name,i+1,group.typeId)},
+            isLoading=false,error=null,displayOrder="0")
     init {
         viewModelScope.launch{shopRepository.locations.cities.collect{_uiState.value=_uiState.value.copy(cities=it)}}
         viewModelScope.launch{shopRepository.departmentTypes().collect{_uiState.value=_uiState.value.copy(departmentTypes=it)}}
@@ -132,9 +142,12 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
             if(shopId>0){
                 val shop=shopRepository.getShopById(shopId)?:error("Магазин удалён")
                 if(shop.cityGroupKey.isNotEmpty())cityGroupKey=shop.cityGroupKey
-                shopRepository.cityProfiles(shopId).forEach{cityProfileIds[it.cityId]=it.id}
+                shopRepository.cityProfiles(shopId).forEach{peer->
+                    cityProfileIds[peer.cityId]=peer.id
+                    if(peer.id!=shopId&&handle.contains(photoKey(peer.id,peer.cityId)))cityDrafts[peer.cityId]=readProfile(peer)
+                }
                 loadProfile(shop)
-            }else {val city=shopRepository.locations.currentId();_uiState.value=_uiState.value.copy(cityId=city,networks=shopRepository.networks().first(),venues=shopRepository.venues().first(),departmentTypes=shopRepository.departmentTypes().first(),allDepartmentNames=shopRepository.getDistinctDepartmentNames().first(),isLoading=false,photos=com.spisokryadom.app.util.ShopPhotos.decode(handle.get<String>("photos--1")?:"[]"))}
+            }else {val city=shopRepository.locations.currentId();_uiState.value=_uiState.value.copy(cityId=city,networks=shopRepository.networks().first(),venues=shopRepository.venues().first(),departmentTypes=shopRepository.departmentTypes().first(),allDepartmentNames=shopRepository.getDistinctDepartmentNames().first(),isLoading=false,photos=draftPhotos(-1,city,handle.get<String>("photos--1")?:"[]"))}
         }
         viewModelScope.launch { shopRepository.getDistinctDepartmentNames().collect{names->_uiState.value=_uiState.value.copy(allDepartmentNames=names)} }
     }
@@ -161,10 +174,7 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
                 val peer=if(shopId>0)shopRepository.cityProfiles(shopId).find{it.cityId==id}else null
                 if(peer!=null)loadProfile(peer)else{
                     currentShopId=-1L
-                    val groups=departmentSpecs(before)
-                    _uiState.value=shared(before.copy(isNew=true,cityId=id,address="",photos=emptyList(),branches=emptyList(),venueEdits=emptyMap(),departments=emptyList(),
-                        pendingDepartments=groups.mapIndexed{i,group->PendingDepartment(nextTempId++,group.name,i+1,group.typeId)},
-                        isLoading=false,error=null,displayOrder="0"))
+                    _uiState.value=shared(newCityDraft(before,id))
                 }
             }
         }
@@ -184,7 +194,7 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
     fun updateBranches(value:List<com.spisokryadom.app.data.entity.ShopBranchEntity>){_uiState.value=_uiState.value.copy(branches=value.mapIndexed{i,point->point.copy(displayOrder=i)})}
     fun updatePhotos(value:List<com.spisokryadom.app.data.entity.ProductPhotoEntity>){
         val json=com.spisokryadom.app.util.ShopPhotos.encode(value)
-        handle["photos-$currentShopId"]=json
+        handle[photoKey(currentShopId,_uiState.value.cityId)]=json
         _uiState.value=_uiState.value.copy(photos=value.mapIndexed{i,p->p.copy(position=i)})
     }
     fun updatePhotoBusy(value:Boolean){_uiState.value=_uiState.value.copy(isPhotoBusy=value)}
@@ -199,7 +209,10 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
     private fun saveDraft(convert:Boolean,venueKind:String=com.spisokryadom.app.data.entity.VenueKinds.UNSPECIFIED){
         val state=_uiState.value;if(state.isSaving||state.isPhotoBusy||state.name.isBlank()||state.isLoading)return
         cityDrafts[state.cityId]=state
-        val drafts=cityDrafts.values.filter{!it.isNew||it.branches.isNotEmpty()||(shopId<0&&it.cityId==state.cityId)}.map(::shared)
+        // After recreation the user may save before returning to a city with unsaved photos.
+        val restored=handle.keys().mapNotNull{it.substringAfter("photos-new-","").toLongOrNull()}
+            .filter{it !in cityDrafts && it !in cityProfileIds}.map{newCityDraft(state,it)}
+        val drafts=(cityDrafts.values+restored).filter{!it.isNew||it.branches.isNotEmpty()||it.photos.isNotEmpty()||(shopId<0&&it.cityId==state.cityId)}.map(::shared)
         _uiState.value=state.copy(isSaving=true,error=null)
         command {
             val values=drafts.map{draft->
@@ -217,6 +230,7 @@ class ShopCardViewModel(private val shopId:Long,private val shopRepository:ShopR
                     draft.venueEdits.filterKeys{key->key>0||draft.branches.any{it.venueId==key}})
             }
             currentShopId=shopRepository.saveCityProfiles(shopId.takeIf{it>0},cityGroupKey,values,state.cityId,convert,venueKind)
+            handle.keys().filter{it.startsWith("photos-")}.forEach{handle.remove<String>(it)}
             _uiState.value=_uiState.value.copy(isSaving=false,isSaved=true)
         }
     }

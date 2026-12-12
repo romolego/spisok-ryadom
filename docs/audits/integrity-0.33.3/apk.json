@@ -1,0 +1,15 @@
+{
+  "path": ".local/artifacts/0.33.3/SpisokPokupok-0.33.3.apk",
+  "package": "com.spisokryadom.app.next",
+  "versionName": "0.33.3",
+  "versionCode": 49,
+  "label": "Список покупок",
+  "minSdk": 26,
+  "targetSdk": 35,
+  "debuggable": false,
+  "bytes": 2268262,
+  "sha256": "7290d6a07b2b753e206359daa792bc0bc0aeab7eb704ee0de053568cf2a10876",
+  "certificateSha256": "25617a1a32efbc2acc95aab36a5e108fdaa37ef4bf362025cd39ede92a522668",
+  "matchesPreviousCertificate": true,
+  "physicalAndroidTested": false
+}

@@ -1,5 +1,6 @@
 package com.spisokryadom.app.ui.bulk
 import com.spisokryadom.app.ui.components.AppTextField
+import com.spisokryadom.app.ui.components.FieldHelp
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -32,13 +33,15 @@ fun BulkScreen(onBack:()->Unit,viewModel:ShoppingTextViewModel=viewModel(factory
         IconButton(onClick={if(state.dirty)confirmReload=true else viewModel.reloadFromBasket()},enabled=!state.loading) { Icon(Icons.Filled.Refresh,"Обновить из корзины") }
     })}) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text("Для чтения и отправки. Правки текста не меняют покупки.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(com.spisokryadom.app.util.messageShareUsesFile(state.text))Text("Большой список будет отправлен текстовым файлом.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             shareError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             if(state.loading)LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-            AppTextField(state.text,viewModel::text,label={Text("Ваш список")},enabled=!state.loading,minLines=2,
-                shape=MaterialTheme.shapes.large,modifier=Modifier.fillMaxWidth().weight(1f).testTag("bulk-editor"))
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                AppTextField(state.text,viewModel::text,label={Text("Ваш список")},enabled=!state.loading,minLines=2,
+                    shape=MaterialTheme.shapes.large,modifier=Modifier.weight(1f).fillMaxHeight().testTag("bulk-editor"))
+                FieldHelp("Ваш список","Для чтения и отправки. Правки текста не меняют покупки.")
+            }
             Spacer(Modifier.height(8.dp))
         }
     }

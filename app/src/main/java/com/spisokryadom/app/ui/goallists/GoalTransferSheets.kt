@@ -1,5 +1,6 @@
 package com.spisokryadom.app.ui.goallists
 import com.spisokryadom.app.ui.components.AppTextField
+import com.spisokryadom.app.ui.components.FieldHelp
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,9 +29,11 @@ internal fun GoalTextSheet(title: String, text: String, onText: (String) -> Unit
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(.94f).imePadding().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Поделиться списком", style = MaterialTheme.typography.headlineSmall)
-            Text("Правки сообщения не меняют список.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            AppTextField(text, onText, label = { Text("Текст списка") }, modifier = Modifier.fillMaxWidth().weight(1f).testTag("goal-share-editor"), shape = MaterialTheme.shapes.large)
-            if (goalShareUsesFile(text)) Text("Большой список будет отправлен текстовым файлом. Его можно импортировать в приложении.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                AppTextField(text, onText, label = { Text("Текст списка") }, modifier = Modifier.weight(1f).fillMaxHeight().testTag("goal-share-editor"), shape = MaterialTheme.shapes.large)
+                FieldHelp("Текст списка", "Правки сообщения не меняют список. Большой список будет отправлен текстовым файлом. Его можно импортировать в приложении.")
+            }
+            if (goalShareUsesFile(text)) Text("Большой список будет отправлен текстовым файлом.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(onClick = {
                 try {

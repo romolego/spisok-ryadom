@@ -1,0 +1,95 @@
+{
+  "baseline": {
+    "classes": 17,
+    "tests": 183,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "prefix": {
+    "classes": 7,
+    "tests": 46,
+    "failures": 38,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused": {
+    "classes": 7,
+    "tests": 58,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "media-prefix": {
+    "executed": false,
+    "classes": 0,
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reason": "Test task did not execute; ignore any previous JUnit files"
+  },
+  "media-prefix2": {
+    "classes": 3,
+    "tests": 26,
+    "failures": 8,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused-final": {
+    "classes": 11,
+    "tests": 92,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "media-final": {
+    "classes": 2,
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "followup-prefix": {
+    "classes": 2,
+    "tests": 12,
+    "failures": 12,
+    "errors": 0,
+    "skipped": 0
+  },
+  "followup-prefix2": {
+    "classes": 2,
+    "tests": 14,
+    "failures": 14,
+    "errors": 0,
+    "skipped": 0
+  },
+  "followup-final": {
+    "classes": 2,
+    "tests": 14,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "followup-recheck": {
+    "classes": 2,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "followup-verified": {
+    "classes": 2,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full": {
+    "classes": 152,
+    "tests": 1785,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

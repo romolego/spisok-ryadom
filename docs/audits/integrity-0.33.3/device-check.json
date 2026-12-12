@@ -1,0 +1,10 @@
+{
+  "physicalAndroidTested": false,
+  "installedByTask": false,
+  "initialAdbDevices": 0,
+  "configuredAVDs": 0,
+  "emulatorSystemImage": "android-35/google_apis/x86_64",
+  "hypervisorAvailable": false,
+  "isolatedSoftwareBoots": 2,
+  "successfulBoots": 0
+}

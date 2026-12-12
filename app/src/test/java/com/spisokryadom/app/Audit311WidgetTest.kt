@@ -43,7 +43,7 @@ class Audit311WidgetTest {
     }
     @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag") // Test-only pre-33 registration of the private manifest receiver.
     @Before fun seed():Unit=runBlocking {
-        WidgetInteractionState.clear()
+        WidgetPurchaseMotion.clear()
         app.getSharedPreferences(WidgetSettings.PREFS,0).edit().clear().commit()
         app.getSharedPreferences("product_card_drafts",0).edit().clear().commit()
         db.shoppingListEntryDao().deleteAll();db.goalListDao().deleteAll();db.productDao().deleteAll();db.shopDao().deleteAll()
@@ -56,7 +56,7 @@ class Audit311WidgetTest {
     }
     @After fun close(){
         awaitFinished()
-        app.unregisterReceiver(receiver);factories.forEach{it.onDestroy()};WidgetInteractionState.clear()
+        app.unregisterReceiver(receiver);factories.forEach{it.onDestroy()};WidgetPurchaseMotion.clear()
         app.container.locations.closeForTest();db.close()
         org.robolectric.util.ReflectionHelpers.setStaticField(AppDatabase::class.java,"INSTANCE",null)
     }
@@ -120,7 +120,7 @@ class Audit311WidgetTest {
         click(cached,R.id.widget_privacy);awaitFinished()
         assertTrue(db.productDao().getById(id)!!.isWidgetPrivate)
         f.onDataSetChanged();val fresh=host(f)
-        WidgetInteractionState.clear()
+        WidgetPurchaseMotion.clear()
         click(fresh,R.id.widget_privacy);awaitFinished()
         assertTrue(db.productDao().getById(id)!!.isWidgetPrivate)
         assertFalse(db.shoppingListEntryDao().getById(purchase)!!.widgetHidden)
@@ -143,6 +143,24 @@ class Audit311WidgetTest {
             val view=f.getViewAt(position(f))!!.apply(app,FrameLayout(app))
             assertEquals("Вернуть: скрытый товар",view.findViewById<View>(R.id.widget_check).contentDescription)
             assertEquals("● ● ● ● ● ●",view.findViewById<TextView>(R.id.widget_item_title).text.toString())
+        }
+    }
+
+    @Test fun obsoletePeekAndPermanentPrivacyBroadcastsCannotChangePurchases():Unit=runBlocking {
+        val row=data.rows().single{it.id==purchase}
+        val before=db.shoppingListEntryDao().getById(purchase)!!
+        for(key in listOf("peek","private")){
+            val action=ShoppingWidgetProvider.checkIntent(row).setAction(ShoppingWidgetProvider.ACTION)
+                .setComponent(android.content.ComponentName(app,ShoppingWidgetProvider::class.java))
+                .putExtra("database",DatabaseRevision.current(app))
+            if(key=="peek")action.putExtra(key,"")else action.putExtra(key,false)
+            val previous=Shadows.shadowOf(receiver).originalPendingResult
+            app.sendBroadcast(action)
+            await{Shadows.shadowOf(receiver).originalPendingResult?.let{it!==previous}==true}
+            broadcasts.add(Shadows.shadowOf(receiver).originalPendingResult!!)
+            awaitFinished()
+            assertEquals(before,db.shoppingListEntryDao().getById(purchase))
+            assertTrue(db.productDao().getById(before.productId)!!.isWidgetPrivate)
         }
     }
 }

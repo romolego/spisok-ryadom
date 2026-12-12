@@ -8,6 +8,7 @@ data class ProductCreationDefaults(val purchaseType:String="offline",val missing
   const val QUANTITY="new_product_missing_quantity"
   const val UNIT="new_product_missing_unit"
   const val ENABLED="new_product_fill_missing"
+  fun validUnit(value:String)=value.length<=80&&'\u0000' !in value
   fun read(prefs:SharedPreferences)=ProductCreationDefaults(prefs.getString(TYPE,"offline").orEmpty().takeIf{it in setOf("online","offline")}?:"offline",Quantities.unit(prefs.getString(UNIT,"шт").orEmpty()),Quantities.parse(prefs.getString(QUANTITY,"1").orEmpty())?:1.0,prefs.getBoolean(ENABLED,prefs.contains(UNIT)||prefs.contains(QUANTITY)))
  }
 }

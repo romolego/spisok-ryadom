@@ -125,7 +125,7 @@ class ShoppingListRepository(private val entryDao: ShoppingListEntryDao, private
             ShopChoice.EXPLICIT->it.assignedShopId==shopId&&(branchId==null||branchId<0||it.assignedBranchId==branchId.takeIf{v->v>0})
         }}.maxWithOrNull(compareBy<ShoppingListEntryEntity>{it.updatedAt}.thenBy{it.id})?:return@withTransaction
         val actual=db.productDao().getById(row.productId)?:product
-        val next=row.quantity-Quantities.step(row.unit,actual.defaultUnit,actual.defaultQuantity)
+        val next=Quantities.add(row.quantity,-Quantities.step(row.unit,actual.defaultUnit,actual.defaultQuantity))
         if(next<=0.0000001)entryDao.deleteById(row.id)
         else entryDao.update(row.copy(quantity=Quantities.valid(next),updatedAt=System.currentTimeMillis()))
         db.productDao().deleteUnusedTemporary()
@@ -147,7 +147,7 @@ class ShoppingListRepository(private val entryDao: ShoppingListEntryDao, private
     private suspend fun adjustQuantityInTransaction(id: Long, delta: Double) {
         val entry=entryDao.getById(id) ?: return
         if(entry.isBought)return
-        val quantity=entry.quantity+delta
+        val quantity=Quantities.add(entry.quantity,delta)
         if(quantity<=0.0000001) { if (entry.listId != null) return; entryDao.deleteById(id) }
         else entryDao.update(entry.copy(quantity=Quantities.valid(quantity),updatedAt=System.currentTimeMillis()))
         db.productDao().deleteUnusedTemporary()
@@ -205,8 +205,20 @@ class ShoppingListRepository(private val entryDao: ShoppingListEntryDao, private
         }
     }
     suspend fun removeEntry(id: Long, strictVisible: Boolean = false, regularOnly: Boolean = false)=db.withTransaction { requireVisibleEntry(id, strictVisible, regularOnly); entryDao.deleteById(id);db.productDao().deleteUnusedTemporary() }
-    suspend fun markBought(id: Long, strictVisible: Boolean = false)=db.withTransaction { requireVisibleEntry(id, strictVisible); entryDao.markBought(id); entryDao.widgetVisibility(id,true) }
-    suspend fun markNotBought(id: Long, strictVisible: Boolean = false)=db.withTransaction { requireVisibleEntry(id, strictVisible); entryDao.markNotBought(id); entryDao.widgetVisibility(id,widgetDefault()) }
+    suspend fun markBought(id: Long, strictVisible: Boolean = false)=db.withTransaction {
+        requireVisibleEntry(id, strictVisible)
+        if(entryDao.getById(id)?.isBought==false) {
+            entryDao.markBought(id)
+            entryDao.widgetVisibility(id,true)
+        }
+    }
+    suspend fun markNotBought(id: Long, strictVisible: Boolean = false)=db.withTransaction {
+        requireVisibleEntry(id, strictVisible)
+        if(entryDao.getById(id)?.isBought==true) {
+            entryDao.markNotBought(id)
+            entryDao.widgetVisibility(id,widgetDefault())
+        }
+    }
     suspend fun toggleUrgent(id: Long,strictPending:Boolean=false)=db.withTransaction{requireVisibleEntry(id, strictPending);val row=entryDao.getById(id)?:error("Покупка удалена");require(!strictPending||!row.isBought){"Срочность доступна для некупленных"};entryDao.toggleUrgency(id)}
     suspend fun clearBoughtEntries()=db.withTransaction {entryDao.clearBought();db.productDao().deleteUnusedTemporary()}
     suspend fun clearBoughtByShop(shopId: Long)=db.withTransaction {entryDao.clearBoughtByShop(shopId);db.productDao().deleteUnusedTemporary()}

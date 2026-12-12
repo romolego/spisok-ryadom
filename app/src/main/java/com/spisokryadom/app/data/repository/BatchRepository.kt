@@ -89,10 +89,12 @@ class BatchRepository(private val db:AppDatabase,private val products:ProductRep
   if(change==PurchaseBatchChange.URGENT||change==PurchaseBatchChange.NOT_URGENT)require(rows.none{it.isBought}){"Срочность доступна для некупленных"}
   val now=System.currentTimeMillis()
   rows.forEach{row->
+   // A mixed selection can include both states. Only an actual transition resets visibility.
+   if((change==PurchaseBatchChange.BOUGHT&&row.isBought)||(change==PurchaseBatchChange.RETURN&&!row.isBought))return@forEach
    if(change==PurchaseBatchChange.DELETE)db.shoppingListEntryDao().delete(row)
    else db.shoppingListEntryDao().update(when(change){
-    PurchaseBatchChange.BOUGHT->row.copy(isBought=true,updatedAt=now)
-    PurchaseBatchChange.RETURN->row.copy(isBought=false,updatedAt=now)
+    PurchaseBatchChange.BOUGHT->row.copy(isBought=true,widgetHidden=true,updatedAt=now)
+    PurchaseBatchChange.RETURN->row.copy(isBought=false,widgetHidden=basket.initialWidgetHidden(),updatedAt=now)
     PurchaseBatchChange.URGENT->row.copy(isUrgent=true,updatedAt=now)
     else->row.copy(isUrgent=false,updatedAt=now)
    })

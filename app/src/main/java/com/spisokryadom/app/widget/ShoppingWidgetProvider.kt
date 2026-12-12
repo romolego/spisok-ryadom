@@ -25,8 +25,8 @@ class ShoppingWidgetProvider:AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context:Context,manager:AppWidgetManager,id:Int,options:Bundle) {
         manager.updateAppWidget(id,views(context,id))
     }
-    override fun onDeleted(context:Context,ids:IntArray){ids.forEach{WidgetInteractionState.clear(it);WidgetPurchaseMotion.clear(it)}}
-    override fun onDisabled(context:Context){WidgetInteractionState.clear();WidgetPurchaseMotion.clear()}
+    override fun onDeleted(context:Context,ids:IntArray){ids.forEach{WidgetPurchaseMotion.clear(it)}}
+    override fun onDisabled(context:Context){WidgetPurchaseMotion.clear()}
     override fun onReceive(context:Context,intent:Intent) {
         super.onReceive(context,intent)
         if(intent.action==ACTION_SET_BOUGHT_VISIBILITY){
@@ -74,7 +74,6 @@ class ShoppingWidgetProvider:AppWidgetProvider() {
         fun checkIntent(row:WidgetPurchase)=Intent().putExtra("id",row.id).putExtra("product",row.productStableId)
             .putExtra("created",row.createdAt).putExtra("updated",row.updatedAt).putExtra("bought",row.bought).putExtra("revision",row.revision)
         fun privacyIntent(row:WidgetPurchase)=checkIntent(row).putExtra("hidden",row.hidden)
-        fun peekIntent(row:WidgetPurchase,expected:String)=checkIntent(row).putExtra("peek",expected)
         fun decodeCheck(intent:Intent):WidgetPurchase? {
             if(!listOf("id","product","created","updated","bought","revision").all{intent.hasExtra(it)})return null
             return WidgetPurchase(intent.getLongExtra("id",-1),intent.getStringExtra("product")?:return null,

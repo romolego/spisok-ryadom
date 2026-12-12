@@ -56,6 +56,8 @@ class QuickAdd241UiTest {
   waitText("кг");ui.onNodeWithText("шт.").assertIsDisplayed();shot("quick-unit-options")
   ui.onNodeWithText("кг").performClick();ui.onNodeWithText("Единица").assertTextContains("кг")
   ui.onNodeWithText("Добавить в список").performScrollTo().performClick()
+  // The text field already matches the typed name before Room commits and the picker closes.
+  waitFor{ui.onAllNodesWithText("Добавить покупку").fetchSemanticsNodes().isEmpty()}
   waitText("Помада гигиеническая")
   assertEquals("кг",runBlocking{db.shoppingListEntryDao().getAllSync().single().unit})
  }

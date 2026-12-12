@@ -51,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -120,7 +121,8 @@ fun InputDialog(
 @Composable
 fun MultiSelectDialog(title:String,availableItems:List<String>,alreadyAddedItems:Set<String>,newItemLabel:String="Новое название",onConfirm:(List<String>)->Unit,onDismiss:()->Unit,favorites:List<String> = emptyList(),alphabetical:Boolean=false) {
  androidx.compose.runtime.CompositionLocalProvider(com.spisokryadom.app.ui.components.LocalFavoriteSurface provides com.spisokryadom.app.util.FavoriteSurface.DROPDOWNS) {
- var selected by remember{mutableStateOf(setOf<String>())};var input by remember{mutableStateOf("")};var custom by remember{mutableStateOf(listOf<String>())}
+ var selected by rememberSaveable(stateSaver=listSaver<Set<String>,String>(save={it.toList()},restore={it.toSet()})){mutableStateOf(setOf<String>())}
+ var input by rememberSaveable{mutableStateOf("")};var custom by rememberSaveable{mutableStateOf(listOf<String>())}
  val normalize=com.spisokryadom.app.util.FuzzySearch::normalize
  val added=alreadyAddedItems.map(normalize).toSet()
  val rawRows=(availableItems+alreadyAddedItems+custom).distinctBy(normalize)

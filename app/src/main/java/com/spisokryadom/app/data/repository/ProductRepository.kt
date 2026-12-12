@@ -32,12 +32,6 @@ class ProductRepository(
 ) {
     val input=ProductInputRepository(db)
     val variants=ProductVariantsRepository(db,catalogueEdits)
-    suspend fun setWidgetPrivacy(stableId:String,expected:Boolean,value:Boolean):Boolean = withCatalogueEdits(db,catalogueEdits) { db.withTransaction {
-        val product=productDao.getByStableId(stableId)?:return@withTransaction false
-        if(product.isWidgetPrivate!=expected)return@withTransaction false
-        productDao.update(product.copy(isWidgetPrivate=value))
-        true
-    } }
     class DuplicateName:IllegalArgumentException("Товар с таким названием уже есть")
     suspend fun getProductByStableId(stableId:String)=productDao.getByStableId(stableId)
     suspend fun editorShops()=db.shopDao().getAllSync()
@@ -88,8 +82,6 @@ class ProductRepository(
         productDao.delete(actual)
     }}
 
-    fun observeAvailability() = db.shopBranchDao().observeAvailability()
-
     fun getCatalogueShopLinks()=kotlinx.coroutines.flow.combine(linkDao.getAll(),variants.observeMetadata(),db.shopDao().getAllOrdered()){links,metadata,shops->
         val families=metadata.first.associate{it.productId to it.familyId}
         val cities=shops.associate{it.id to it.cityId}
@@ -115,9 +107,6 @@ class ProductRepository(
 
     fun getShopLinksForProduct(productId: Long): Flow<List<ProductShopLinkEntity>> =
         linkDao.getLinksForProduct(productId)
-
-    fun getShopLinksForShop(shopId: Long): Flow<List<ProductShopLinkEntity>> =
-        linkDao.getLinksForShop(shopId)
 
     suspend fun getShopLinksForProductSync(productId: Long): List<ProductShopLinkEntity> =
         linkDao.getLinksForProductSync(productId)
