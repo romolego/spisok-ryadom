@@ -1,0 +1,76 @@
+{
+  "repository": "https://github.com/romolego/spisok-ryadom",
+  "version": "0.33.3",
+  "applicationName": "Список покупок",
+  "codeCommit": "d27b61c91941b7f4f459904f9f41a307c6651dd2",
+  "sourceCommit": "f94e1696674df883997d52ccb632a8859d9e93a9",
+  "mergeCommit": "8d76e107bf010bfb19a4d59b3bbfa1eb7aad49ba",
+  "tag": "v0.33.3",
+  "release": "https://github.com/romolego/spisok-ryadom/releases/tag/v0.33.3",
+  "releaseId": 479687438,
+  "pullRequest": "https://github.com/romolego/spisok-ryadom/pull/11",
+  "pullRequestMerged": true,
+  "publicUnauthenticatedDownloadsVerified": true,
+  "sourceArchiveMatchesSealedFiles": 419,
+  "assets": [
+    {
+      "name": "Audit-evidence-0.33.3.zip",
+      "bytes": 79262,
+      "sha256": "a4b0a8b91d103f6273b568f643842c80c173ac307ca6f21d38fe36c4eb99a31e",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/Audit-evidence-0.33.3.zip",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "Changes-0.33.3.md",
+      "bytes": 2462,
+      "sha256": "e46d49c462d5ad6ae6f906710042547ed05ebcde66811a0cdd9785c3bf571400",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/Changes-0.33.3.md",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "SHA256SUMS-v0.33.3.txt",
+      "bytes": 543,
+      "sha256": "4b4de0bbbe0584623a42ce26bcfe89029ed40cc6858f4196212a1544ed233851",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/SHA256SUMS-v0.33.3.txt",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "SpisokPokupok-0.33.3.apk",
+      "bytes": 2268262,
+      "sha256": "7290d6a07b2b753e206359daa792bc0bc0aeab7eb704ee0de053568cf2a10876",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/SpisokPokupok-0.33.3.apk",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "SpisokPokupok-source-0.33.3.zip",
+      "bytes": 23086616,
+      "sha256": "e77238db0e861ef264f56d8013894cf9718a266cc3fbd074a77fb3525010baa0",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/SpisokPokupok-source-0.33.3.zip",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "USER_GUIDE-0.33.3.md",
+      "bytes": 31158,
+      "sha256": "4582dea22be41106a1b0d5a8496c6a482c2a344b7c83735812af80874277aebc",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/USER_GUIDE-0.33.3.md",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    },
+    {
+      "name": "Verification-0.33.3.json",
+      "bytes": 2355,
+      "sha256": "af9b1cae24944f0b6d690fb667927873c7c8e2d48c3d79676378ef197e2ca6d1",
+      "url": "https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/Verification-0.33.3.json",
+      "downloadVerified": true,
+      "authenticationUsed": false
+    }
+  ],
+  "physicalAndroidTested": false,
+  "personalArchivesPublished": false,
+  "signingKeyPublished": false
+}

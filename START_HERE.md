@@ -1,4 +1,6 @@
-Локальная версия 0.33.3 — [состояние](_agent_knowledge/01_CURRENT_STATE.md), [профиль 68](_agent_knowledge/68_INTEGRITY_333.md), [отчёт](docs/audits/integrity-0.33.3/README.md). По итогам полного прогона и адресного повтора прошли **1871 из 1871 проверок в 162 классах** без пропусков. В их числе 66 новых проверок на API 28 и 35. Android lint выявил 0 ошибок, 99 предупреждений и 6 информационных замечаний.
+[Скачать APK 0.33.3](https://github.com/romolego/spisok-ryadom/releases/download/v0.33.3/SpisokPokupok-0.33.3.apk) · [Релиз на GitHub](https://github.com/romolego/spisok-ryadom/releases/tag/v0.33.3)
+
+Версия 0.33.3 — [состояние](_agent_knowledge/01_CURRENT_STATE.md), [профиль 68](_agent_knowledge/68_INTEGRITY_333.md), [отчёт](docs/audits/integrity-0.33.3/README.md). По итогам полного прогона и адресного повтора прошли **1871 из 1871 проверок в 162 классах** без пропусков. В их числе 66 новых проверок на API 28 и 35. Android lint выявил 0 ошибок, 99 предупреждений и 6 информационных замечаний.
 
 APK — `.local/artifacts/0.33.3/SpisokPokupok-0.33.3.apk`. Релиз не публиковался. Ниже приведена история.
 
@@ -6,7 +8,7 @@ APK — `.local/artifacts/0.33.3/SpisokPokupok-0.33.3.apk`. Релиз не пу
 
 Текущая локальная версия0.33.2: [состояние](_agent_knowledge/01_CURRENT_STATE.md), [контракт67](_agent_knowledge/67_ADD_PICKER_332.md), [отчёт](docs/audits/picker-0.33.2/README.md). **189/189 проверок в 14 связанных классах прошли одним итоговым запуском**; failures/errors/skipped=0. Это адресная регрессия, не полный повтор приложения. Android lint: 0 ошибок, 99 предупреждений, 6 информационных замечаний. Подписанная release-сборка успешна.
 
-APK —`.local/artifacts/0.33.2/SpisokPokupok-0.33.2.apk`. Публикации нового релиза не было. Ниже —история.
+APK —`.local/artifacts/0.33.2/SpisokPokupok-0.33.2.apk`. Ниже —история.
 
 <!-- picker332-end -->
 
