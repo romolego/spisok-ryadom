@@ -12,6 +12,7 @@ import com.spisokryadom.app.ui.shoppinglist.ShoppingListViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 data class AddedListItem(val id:Long,val name:String,val quantity:String,val productId:Long)
+data class PickerInput(val quantity:String,val unit:String,val unitManuallySet:Boolean)
 
 data class AddToListUiState(
  val targetListName:String?=null,val targetAvailable:Boolean=true,val addedItems:List<AddedListItem> = emptyList(),
@@ -22,8 +23,13 @@ data class AddToListUiState(
  val browseProducts:Boolean=true,val browseMessage:String?=null,val pendingProductLabels:Map<Long,String> = emptyMap(),
  val favoriteResults:List<ProductEntity> = emptyList(),val selectedProduct:ProductEntity?=null,val quantity:String="1",val unit:String="",val unitSuggestions:List<String> = emptyList(),val error:String?=null,
  val variantOptions:List<ProductVariantOption> = emptyList(),
- val shopCreationError:String?=null
+ val shopCreationError:String?=null,val beforeSelection:PickerInput?=null
 )
+private fun AddToListUiState.withoutSelection():AddToListUiState {
+ val draft=beforeSelection
+ return copy(selectedProduct=null,variantOptions=emptyList(),beforeSelection=null,
+  quantity=draft?.quantity?:quantity,unit=draft?.unit?:unit,unitManuallySet=draft?.unitManuallySet?:unitManuallySet)
+}
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddToListViewModel(private val products:ProductRepository,private val shopRepository:ShopRepository,private val basket:ShoppingListRepository,
  private val prefs:SharedPreferences,private val preselectedShopId:Long?=null,private val preselectedBranchId:Long?=null,
@@ -44,8 +50,10 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
     if(id==null)flowOf(null to emptyList<ProductVariantOption>())
     else shopRepository.locations.activeCity.flatMapLatest{city->products.variants.observeOptions(id,city.id).map{id to it}}
    }.collect{(id,options)->_uiState.update{state->
-    if(state.selectedProduct?.id!=id)state
-    else state.copy(selectedProduct=options.firstOrNull{it.product.id==id&&it.enabled}?.product,variantOptions=options.filter{it.enabled})
+    if(id==null||state.selectedProduct?.id!=id)state
+    else options.firstOrNull{it.product.id==id&&it.enabled}?.let{chosen->
+     state.copy(selectedProduct=chosen.product,variantOptions=options.filter{it.enabled})
+    }?:state.withoutSelection()
    }}
   }
   if(targetListId!=null)viewModelScope.launch{basket.observeGoalLists().collect{lists->
@@ -80,8 +88,7 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
     if(city.id==shopRepository.locations.currentId()){
      val shops=all.filter{it.cityId==city.id}
      _uiState.update{state->val unavailable=state.selectedShopId?.takeIf{it>0}?.let{id->shops.none{it.id==id}}==true
-      state.copy(shops=shops,selectedShopId=if(unavailable)-1L else state.selectedShopId,isShopLocked=state.isShopLocked&&!unavailable,
-       selectedProduct=if(unavailable)null else state.selectedProduct)}
+      (if(unavailable)state.withoutSelection()else state).copy(shops=shops,selectedShopId=if(unavailable)-1L else state.selectedShopId,isShopLocked=state.isShopLocked&&!unavailable)}
     }
    }
   }
@@ -101,13 +108,12 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
   }
  }
  fun onSearchQueryChanged(query:String){
-  _uiState.update{it.copy(searchQuery=query,selectedProduct=null,error=null,isSearching=it.isSearching||query!=it.searchQuery)}
+  _uiState.update{it.withoutSelection().copy(searchQuery=query,error=null,isSearching=it.isSearching||query!=it.searchQuery)}
  }
  override fun onCleared(){prefs.unregisterOnSharedPreferenceChangeListener(preferenceListener);super.onCleared()}
  fun selectProduct(p:ProductEntity){
   if(_uiState.value.isLoading)return
-  selectVariant(p)
-  _uiState.update{it.copy(isLoading=true,variantOptions=emptyList())}
+  _uiState.update{it.copy(isLoading=true,variantOptions=emptyList(),error=null)}
   viewModelScope.launch{try{ProductEditorTransactions.inGeneration(sessionGeneration){
    val city=shopRepository.locations.currentId();val options=products.variants.options(p.id,city)
    val chosen=products.variants.resolve(p.id,city,_uiState.value.selectedShopId?.takeIf{it>0},preselectedBranchId.takeIf{_uiState.value.selectedShopId==preselectedShopId})
@@ -115,7 +121,10 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
   }}catch(e:Exception){if(e is CancellationException)throw e;_uiState.update{it.copy(error=e.message)}}
   finally{_uiState.update{it.copy(isLoading=false)}}}
  }
- fun selectVariant(p:ProductEntity){_uiState.update{it.copy(selectedProduct=p,quantity=(p.defaultQuantity?.takeIf{q->q>0}?:1.0).let{q->java.math.BigDecimal.valueOf(q).stripTrailingZeros().toPlainString()},unit=p.defaultUnit.orEmpty(),error=null)}}
+ fun selectVariant(p:ProductEntity){_uiState.update{state->state.copy(
+  beforeSelection=state.beforeSelection?:PickerInput(state.quantity,state.unit,state.unitManuallySet),
+  selectedProduct=p,quantity=(p.defaultQuantity?.takeIf{it>0}?:1.0).let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()},
+  unit=p.defaultUnit.orEmpty(),unitManuallySet=false,error=null)}}
  fun quantity(value:String){_uiState.value=_uiState.value.copy(quantity=value,error=null)}
  fun unit(value:String){_uiState.value=_uiState.value.copy(unit=value,unitManuallySet=true)}
  fun createShop(name:String,done:(Long)->Unit)=createShop(name,done,{})
@@ -129,7 +138,7 @@ class AddToListViewModel(private val products:ProductRepository,private val shop
   }catch(e:Exception){if(e is CancellationException)throw e;_uiState.value=_uiState.value.copy(error=e.message,shopCreationError=e.message?:"Не удалось создать магазин")}
    finally{_uiState.value=_uiState.value.copy(isLoading=false);onFinished()}}
  }
- fun onShopSelected(id:Long?){_uiState.update{it.copy(selectedShopId=id,selectedProduct=null,error=null,isSearching=it.isSearching||id!=it.selectedShopId)}}
+ fun onShopSelected(id:Long?){_uiState.update{it.withoutSelection().copy(selectedShopId=id,error=null,isSearching=it.isSearching||id!=it.selectedShopId)}}
  fun onSaveToDatabaseChanged(value:Boolean){_uiState.value=_uiState.value.copy(saveToDatabase=value)}
  fun add(){
   if(sessionGeneration!=ProductEditorTransactions.generation.get()){

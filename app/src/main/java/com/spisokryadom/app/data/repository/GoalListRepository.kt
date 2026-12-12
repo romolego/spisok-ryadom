@@ -158,7 +158,7 @@ class GoalListRepository(private val db: AppDatabase, private val shopping: Shop
         val entry = requireGoalEntry(entryId, expectedListId)
         if (entry.isBought) return@withTransaction
         // Unlike the regular basket, a target's last unit remains an editable plan.
-        val next = entry.quantity + delta
+        val next = Quantities.add(entry.quantity, delta)
         if (next <= 0.0) return@withTransaction
         val quantity = Quantities.valid(next)
         entries.update(entry.copy(quantity = quantity, updatedAt = System.currentTimeMillis()))

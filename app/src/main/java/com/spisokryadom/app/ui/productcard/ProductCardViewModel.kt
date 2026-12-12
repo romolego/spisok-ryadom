@@ -485,7 +485,8 @@ class ProductCardViewModel(
             val available=productRepository.branchAvailability(id).map{it.branchId}.toSet()
             val raw=visitedVariants[id]?:ProductDraftStore.find(draftPreferences,p.stableId)
             val rule=productRepository.input.department(id)
-            val next=raw?.applyTo(common)?:common.copy(departmentExplicitShops=emptySet(),defaultDepartmentTypeId=rule?.typeId,defaultDepartmentChosen=rule!=null,defaultDepartmentDirty=false,departmentManuallySet=true,unitManuallySet=true,categoryManuallySet=true,defaultUnit=p.defaultUnit.orEmpty(),defaultQuantity=p.defaultQuantity?.let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}.orEmpty(),
+            val target=common.copy(defaultDepartmentTypeId=rule?.typeId,defaultDepartmentChosen=rule!=null)
+            val next=raw?.applyTo(target)?:target.copy(departmentExplicitShops=emptySet(),defaultDepartmentDirty=false,departmentManuallySet=true,unitManuallySet=true,categoryManuallySet=true,defaultUnit=p.defaultUnit.orEmpty(),defaultQuantity=p.defaultQuantity?.let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}.orEmpty(),
                 note=p.note.orEmpty(),purchaseType=p.purchaseType,sellerUrl=p.sellerUrl.orEmpty(),productUrl=p.productUrl.orEmpty(),photoUri=p.photoUri.orEmpty(),photos=productRepository.variants.photos(id),priceValue=p.priceValue?.toString().orEmpty(),priceDate=p.priceDate.orEmpty(),preferCityShopOrder=p.preferCityShopOrder,
                 shopLinks=links.map{ShopLinkUi(it,shops[it.shopId]?.name.orEmpty(),departments[it.departmentId]?.name)},pendingShopLinks=emptyList(),pendingDepartments=emptyList(),
                 branchSelections=links.filter{it.restrictBranches}.associate{l->l.shopId to available.filter{branches[it]?.shopId==l.shopId}.toSet()},

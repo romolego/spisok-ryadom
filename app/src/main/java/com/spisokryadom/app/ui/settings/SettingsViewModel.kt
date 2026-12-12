@@ -25,6 +25,7 @@ import com.spisokryadom.app.data.repository.ClassifierRepository
 import com.spisokryadom.app.data.repository.ProductRepository
 import com.spisokryadom.app.data.repository.ShopRepository
 import com.spisokryadom.app.ui.shoppinglist.ShoppingListViewModel
+import com.spisokryadom.app.util.ProductCreationDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -263,7 +264,12 @@ class SettingsViewModel(
     }
     fun favoriteGroup(id:Long,value:Boolean){editCatalogue{classifierRepository.favoriteGroup(id,value)}}
     fun favoriteDepartment(id:Long,value:Boolean){editCatalogue{shopRepository.favoriteDepartmentType(id,value)}}
-    fun setMissingUnit(value:String){prefs.edit().putString(com.spisokryadom.app.util.ProductCreationDefaults.UNIT,com.spisokryadom.app.util.Quantities.unit(value)).apply()}
+    fun setMissingUnit(value:String){
+        val edit=prefs.edit().putString(ProductCreationDefaults.UNIT,com.spisokryadom.app.util.Quantities.unit(value))
+        // A dictionary edit can write the first unit while filling missing fields is still off.
+        if(!prefs.contains(ProductCreationDefaults.ENABLED))edit.putBoolean(ProductCreationDefaults.ENABLED,ProductCreationDefaults.read(prefs).fillMissing)
+        edit.apply()
+    }
     fun setAutoSaveProductCards(value:Boolean){
         prefs.edit().putBoolean(com.spisokryadom.app.util.ProductEditingPreferences.KEY,value).commit()
         if(!value)viewModelScope.launch{com.spisokryadom.app.data.repository.ProductEditorTransactions.locked{

@@ -114,6 +114,22 @@ class Audit333CardsShopPhotoTest {
         assertEquals(home, ShopPhotos.decode(db.shopDao().getById(id)!!.photosJson))
     }
 
+    @Test fun saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity(): Unit = runBlocking {
+        val id = db.shopDao().insert(ShopEntity(name = "Рынок", photosJson = ShopPhotos.encode(home)))
+        val handle = SavedStateHandle()
+        val editor = open(id, handle)
+        editor.visit(2)
+        editor.updatePhotos(away)
+        editor.visit(1)
+        val restored = recreate(id, handle)
+        restored.save()
+        await { restored.uiState.value.isSaved || restored.uiState.value.error != null }
+        assertNull(restored.uiState.value.error)
+        val profiles = shops.cityProfiles(id).associate { it.cityId to ShopPhotos.decode(it.photosJson) }
+        assertEquals(home, profiles[1L])
+        assertEquals(away, profiles[2L])
+    }
+
     @Test fun newCityWithOnlyPhotosSurvivesSavingAndReopeningTheShop(): Unit = runBlocking {
         val id = db.shopDao().insert(ShopEntity(name = "Рынок", photosJson = ShopPhotos.encode(home)))
         val editor = open(id, SavedStateHandle())

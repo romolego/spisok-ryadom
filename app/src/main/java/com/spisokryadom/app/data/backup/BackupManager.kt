@@ -346,7 +346,8 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
   s.products.forEach{product->
    val mapped=product.copy(id=0,
     productGroupId=product.productGroupId?.let{groupMap.getValue(it)},recipientId=product.recipientId?.let{recipientMap.getValue(it)},
-    defaultQuantity=product.defaultQuantity?.takeIf{it.isFinite()&&it>0},isTemporary=false)
+    // Match MIGRATION_7_8 so a legacy catalogue remains exportable as a full backup.
+    defaultQuantity=product.defaultQuantity?.takeIf{it in 0.000001..1_000_000_000.0},isTemporary=false)
    val links=sourceLinks[product.id].orEmpty().map{
     it.copy(shopId=shopMap.getValue(it.shopId),departmentId=it.departmentId?.let{d->deptMap.getValue(d)})
    }
