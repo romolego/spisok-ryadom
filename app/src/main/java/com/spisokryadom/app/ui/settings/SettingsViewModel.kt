@@ -265,7 +265,12 @@ class SettingsViewModel(
     fun favoriteGroup(id:Long,value:Boolean){editCatalogue{classifierRepository.favoriteGroup(id,value)}}
     fun favoriteDepartment(id:Long,value:Boolean){editCatalogue{shopRepository.favoriteDepartmentType(id,value)}}
     fun setMissingUnit(value:String){
-        val edit=prefs.edit().putString(ProductCreationDefaults.UNIT,com.spisokryadom.app.util.Quantities.unit(value))
+        val normalized=com.spisokryadom.app.util.Quantities.unit(value)
+        if(!ProductCreationDefaults.validUnit(normalized)){
+            _uiState.value=_uiState.value.copy(message="Проверьте единицу по умолчанию. Допустимо до 80 символов")
+            return
+        }
+        val edit=prefs.edit().putString(ProductCreationDefaults.UNIT,normalized)
         // A dictionary edit can write the first unit while filling missing fields is still off.
         if(!prefs.contains(ProductCreationDefaults.ENABLED))edit.putBoolean(ProductCreationDefaults.ENABLED,ProductCreationDefaults.read(prefs).fillMissing)
         edit.apply()
@@ -436,6 +441,9 @@ class SettingsViewModel(
 
     fun renameUnit(unit: UnitEntity, newName: String) {
         editCatalogue {
+            if(ProductCreationDefaults.read(prefs).missingUnit==com.spisokryadom.app.util.Quantities.unit(unit.name)){
+                require(ProductCreationDefaults.validUnit(com.spisokryadom.app.util.Quantities.unit(newName))){"Проверьте единицу по умолчанию. Допустимо до 80 символов"}
+            }
             classifierRepository.renameUnitAndProducts(unit,newName)
             if(com.spisokryadom.app.util.ProductCreationDefaults.read(prefs).missingUnit==com.spisokryadom.app.util.Quantities.unit(unit.name))setMissingUnit(newName)
         }

@@ -379,7 +379,15 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
     id=0,productId=product,shopId=shop,departmentId=link.departmentId?.let{deptMap.getValue(it)}))
   }
  }
+ private fun validatePurchaseAndShopAppearance(s:BackupSnapshot){
+  require(s.products.all{it.purchaseType in com.spisokryadom.app.util.ProductPurchaseTypes.labels}){"Неверный формат покупки товара"}
+  s.shops.forEach{
+   require(com.spisokryadom.app.util.PurchaseBackground.valid(it.purchaseBackground)){"Некорректный фон товаров магазина"}
+   require(com.spisokryadom.app.util.AppearanceColors.validOptional(it.shoppingBackground)){"Некорректный цвет фона магазина"}
+  }
+ }
  private fun validateLegacy(s:BackupSnapshot){
+  validatePurchaseAndShopAppearance(s)
   require(s.goalLists.isEmpty()&&s.entries.none{it.listId!=null}){"Целевые списки переносятся полной копией"}
   require(s.branches.isEmpty()&&s.availability.isEmpty()&&s.branchPriorities.isEmpty()&&s.links.none{it.restrictBranches}){"Данные точек должны переноситься полной копией новой версии"}
   fun ids(values:List<Long>):Set<Long>{require(values.all{it>0}&&values.toSet().size==values.size){"Неверные или повторяющиеся ID в старой копии"};return values.toSet()}
@@ -443,8 +451,8 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
   require(s.departmentTypes.all{it.name.isNotBlank()&&it.normalizedName==FuzzySearch.normalize(it.name)}){"Неверная общая группа"}
   require(s.networks.all{it.name.isNotBlank()}&&s.venues.all{it.name.isNotBlank()&&it.cityId in cities&&com.spisokryadom.app.data.entity.VenueKinds.valid(it.kind)}){"Неверная сеть или торговый комплекс"}
   val shopMap=s.shops.associateBy{it.id}
-  s.shops.forEach{require(it.cityId in cities){"Неизвестный город магазина"};require(it.networkId==null||it.networkId in networks){"Неизвестная сеть"};require(com.spisokryadom.app.util.PurchaseBackground.valid(it.purchaseBackground)){"Некорректный фон товаров магазина"};require(com.spisokryadom.app.util.AppearanceColors.validOptional(it.shoppingBackground)){"Некорректный цвет фона магазина"}}
-  require(s.products.all{it.purchaseType in com.spisokryadom.app.util.ProductPurchaseTypes.labels}){"Неверный формат покупки товара"}
+  s.shops.forEach{require(it.cityId in cities){"Неизвестный город магазина"};require(it.networkId==null||it.networkId in networks){"Неизвестная сеть"}}
+  validatePurchaseAndShopAppearance(s)
   require(s.shops.all{it.cityGroupKey.isEmpty()||it.cityGroupKey.matches(Regex("[a-zA-Z0-9_-]{1,80}"))}){"Неверная связь городских адресов"}
   val cityProfiles=s.shops.filter{it.cityGroupKey.isNotEmpty()}
   require(cityProfiles.map{it.cityGroupKey to it.cityId}.distinct().size==cityProfiles.size){"Повторяющийся городской профиль магазина"}
@@ -476,7 +484,7 @@ class BackupManager(private val context:Context,private val db:AppDatabase,priva
    com.spisokryadom.app.util.FavoriteAppearance.colorKeys.forEach{key->if(p.has(key))require(p.get(key) is String&&com.spisokryadom.app.util.AppearanceColors.argb(p.getString(key))!=null){"Неверный цвет избранного"}}
    if(p.has("new_product_missing_quantity"))require(p.get("new_product_missing_quantity") is String&&Quantities.parse(p.getString("new_product_missing_quantity"))!=null){"Неверное количество по умолчанию"}
    if(p.has("new_product_purchase_type"))require(p.get("new_product_purchase_type") is String&&p.getString("new_product_purchase_type") in setOf("offline","online")){"Неверный тип покупки по умолчанию"}
-   if(p.has("new_product_missing_unit"))require(p.get("new_product_missing_unit") is String&&p.getString("new_product_missing_unit").length<=80&&'\u0000' !in p.getString("new_product_missing_unit")){"Неверная единица по умолчанию"}
+   if(p.has("new_product_missing_unit"))require(p.get("new_product_missing_unit") is String&&com.spisokryadom.app.util.ProductCreationDefaults.validUnit(p.getString("new_product_missing_unit"))){"Неверная единица по умолчанию"}
   }
   val booleans=mapOf(
    "shopping_list_prefs" to setOf("global_default_show_urgent_in_collapsed","global_default_boost_urgent_shop","global_default_save_new_product_to_db","remember_shop_priority_on_move","remember_variant_choice","browse_products_on_add","autosave_product_cards","new_product_fill_missing")+com.spisokryadom.app.util.FavoriteAppearance.booleanKeys+com.spisokryadom.app.widget.WidgetSettings.booleanKeys,
