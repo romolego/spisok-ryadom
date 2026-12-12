@@ -51,7 +51,12 @@ class Refine160UiTest {
  };waitText("Список пуст")}
  @After fun close(){ui.activityRule.scenario.close();val end=System.nanoTime()+20_000_000_000;while(ProductEditorTransactions.mutex.isLocked&&System.nanoTime()<end){Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();Thread.sleep(5)};assertFalse(ProductEditorTransactions.mutex.isLocked);app.container.locations.closeForTest();db.close();org.robolectric.util.ReflectionHelpers.setStaticField(AppDatabase::class.java,"INSTANCE",null)}
  private fun catalogue(){tab("Товары");waitText("База товаров");waitFor{runCatching{ui.onNodeWithContentDescription("Выбрать товары").assertIsEnabled()}.isSuccess}}
- private fun batchDepartment(){catalogue();ui.onNodeWithContentDescription("Выбрать товары").performClick();ui.onNodeWithContentDescription("Выбрать все").performClick();waitText("Выбрано: 3");ui.onNodeWithContentDescription("Действия с выбранными").performClick();ui.onNodeWithText("Назначить группу магазина").performClick()}
+ private fun batchDepartment(){
+  catalogue();ui.onNodeWithContentDescription("Выбрать товары").performClick();ui.onNodeWithContentDescription("Выбрать все").performClick();waitText("Выбрано: 3")
+  ui.onNodeWithContentDescription("Действия с выбранными").performClick()
+  waitFor{runCatching{ui.onNodeWithText("Назначить группу магазина").assertIsEnabled()}.isSuccess}
+  ui.onNodeWithText("Назначить группу магазина").performClick()
+ }
  @Test fun oneCommonShopIsSelectedAutomaticallyAndApplyActuallyUpdatesAllThree(){
   batchDepartment();ui.onNodeWithText("Светофор (маяк)").assertIsSelected();ui.onNodeWithText("Бытовая химия").performClick();ui.onNodeWithText("Применить к 3").assertIsEnabled();shot("01-bulk-one-shop-enabled");ui.onNodeWithText("Применить к 3").performClick();waitText("База товаров")
   runBlocking{val links=db.productShopLinkDao().getAllSync();assertEquals(3,links.size);assertTrue(links.all{it.departmentId!=null});assertEquals("Бытовая химия",db.shopDepartmentDao().getById(links.first().departmentId!!)!!.name)}
