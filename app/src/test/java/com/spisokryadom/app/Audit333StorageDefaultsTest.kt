@@ -32,7 +32,10 @@ class Audit333StorageDefaultsTest {
     @Test fun deletionDoesNotEnableFillingMissingValues()=editDefaultUnit(delete=true)
     @Test fun legacyEnabledDefaultFollowsRenamedUnit()=editDefaultUnit(delete=false,legacy=true)
 
-    private fun editDefaultUnit(delete:Boolean,legacy:Boolean=false) {
+    @Test fun oversizedRenameDoesNotBreakBackupOrChangeTheOldUnit()=editDefaultUnit(false,oversized=true)
+    @Test fun oversizedSelectionDoesNotBreakBackupOrChangeDefault()=editDefaultUnit(false,legacy=true,oversized=true)
+
+    private fun editDefaultUnit(delete:Boolean,legacy:Boolean=false,oversized:Boolean=false) {
         val app=ApplicationProvider.getApplicationContext<Application>()
         val prefs=app.getSharedPreferences("shopping_list_prefs",0)
         if(legacy)prefs.edit().putString(ProductCreationDefaults.UNIT,"шт").commit()
@@ -51,6 +54,25 @@ class Audit333StorageDefaultsTest {
                     ShopRepository(db.shopDao(),db.shopDepartmentDao(),locations,db),prefs,app)
                 store.put("settings",vm)
                 assertEquals(legacy,vm.addToListDefaults.value.fillMissing)
+                if(oversized) {
+                    val tooLong="я".repeat(81)
+                    if(legacy)vm.setMissingUnit(tooLong) else vm.renameUnit(unit,tooLong)
+                    val until=System.nanoTime()+15_000_000_000
+                    while(vm.uiState.value.message==null&&ProductCreationDefaults.read(prefs).missingUnit=="шт"&&System.nanoTime()<until){
+                        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+                        Thread.sleep(5)
+                    }
+                    runBlocking {
+                        val backup=BackupManager(app,db)
+                        backup.discard(backup.exportFile())
+                        assertEquals("шт",db.unitDao().getById(unit.id)!!.name)
+                    }
+                    assertEquals("шт",ProductCreationDefaults.read(prefs).missingUnit)
+                    org.junit.Assert.assertNotNull(vm.uiState.value.message)
+                    vm.setMissingUnit("а".repeat(80))
+                    assertEquals("а".repeat(80),ProductCreationDefaults.read(prefs).missingUnit)
+                    return
+                }
                 if(delete)vm.deleteUnit(unit) else vm.renameUnit(unit,"предмет")
                 val expected=if(delete)"" else "предмет"
                 val end=System.nanoTime()+20_000_000_000

@@ -21,6 +21,33 @@ import java.io.File
 @Config(sdk=[28,35],application=Application::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class Audit333StorageLegacyTest {
+    @Test fun invalidLegacyPurchaseTypeCannotBlockFutureBackups()=rejectInvalid("purchaseType")
+    @Test fun invalidLegacyShopColourCannotBlockFutureBackups()=rejectInvalid("shoppingBackground")
+    @Test fun invalidLegacyPurchaseBackgroundCannotBlockFutureBackups()=rejectInvalid("purchaseBackground")
+
+    private fun rejectInvalid(field:String):Unit=runBlocking {
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val db=Room.inMemoryDatabaseBuilder(app,AppDatabase::class.java).allowMainThreadQueries().build()
+        val source=File.createTempFile("legacy333-",".json",app.cacheDir)
+        try {
+            db.cityDao().insert(CityEntity(1,"Город"))
+            val product=JSONObject().put("id",1).put("name","Лук")
+            val shop=JSONObject().put("id",1).put("name","Рынок")
+            (if(field=="purchaseType")product else shop).put(field,"invalid")
+            val data=JSONObject().put("products",JSONArray().put(product)).put("shops",JSONArray().put(shop))
+            source.writeText(JSONObject().put("version",3).put("data",data).toString())
+            val manager=BackupManager(app,db)
+            val failure=runCatching{manager.importFile(source)}.exceptionOrNull()
+            manager.discard(manager.exportFile())
+            org.junit.Assert.assertTrue(failure is IllegalArgumentException)
+            org.junit.Assert.assertTrue(db.productDao().getAllSync().isEmpty())
+            org.junit.Assert.assertTrue(db.shopDao().getAllSync().isEmpty())
+        } finally {
+            source.delete()
+            db.close()
+        }
+    }
+
     @Test fun legacyQuantitiesFollowRoomMigrationAndAllowTheNextFullBackup():Unit=runBlocking {
         val app=ApplicationProvider.getApplicationContext<Application>()
         val db=Room.inMemoryDatabaseBuilder(app,AppDatabase::class.java).allowMainThreadQueries().build()

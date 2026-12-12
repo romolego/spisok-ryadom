@@ -114,6 +114,25 @@ class Audit333CardsShopPhotoTest {
         assertEquals(home, ShopPhotos.decode(db.shopDao().getById(id)!!.photosJson))
     }
 
+    @Test fun saveAfterRecreationRetainsEditsToAnExistingCityAndItsAddress(): Unit = runBlocking {
+        val main = db.shopDao().insert(ShopEntity(name = "Рынок", cityGroupKey = "city333"))
+        val peer = db.shopDao().insert(ShopEntity(name = "Павильон", cityGroupKey = "city333", cityId = 2,
+            photosJson = ShopPhotos.encode(home)))
+        db.shopBranchDao().insert(com.spisokryadom.app.data.entity.ShopBranchEntity(shopId=peer,address="Садовая"))
+        val handle = SavedStateHandle()
+        val editor = open(main, handle)
+        editor.visit(2)
+        editor.updatePhotos(away)
+        editor.visit(1)
+        val restored = recreate(main, handle)
+        restored.save()
+        await { restored.uiState.value.isSaved || restored.uiState.value.error != null }
+        assertNull(restored.uiState.value.error)
+        assertEquals(away, ShopPhotos.decode(db.shopDao().getById(peer)!!.photosJson))
+        assertEquals("Павильон", db.shopDao().getById(peer)!!.name)
+        assertEquals("Садовая", shops.branches(peer).single().address)
+    }
+
     @Test fun saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity(): Unit = runBlocking {
         val id = db.shopDao().insert(ShopEntity(name = "Рынок", photosJson = ShopPhotos.encode(home)))
         val handle = SavedStateHandle()
