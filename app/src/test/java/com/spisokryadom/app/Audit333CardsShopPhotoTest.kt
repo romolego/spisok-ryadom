@@ -113,4 +113,24 @@ class Audit333CardsShopPhotoTest {
         assertEquals(away, restored.uiState.value.photos)
         assertEquals(home, ShopPhotos.decode(db.shopDao().getById(id)!!.photosJson))
     }
+
+    @Test fun newCityWithOnlyPhotosSurvivesSavingAndReopeningTheShop(): Unit = runBlocking {
+        val id = db.shopDao().insert(ShopEntity(name = "Рынок", photosJson = ShopPhotos.encode(home)))
+        val editor = open(id, SavedStateHandle())
+        editor.visit(2)
+        assertTrue(editor.uiState.value.branches.isEmpty())
+        assertTrue(com.spisokryadom.app.domain.OutletLocations.valid(editor.uiState.value.branches))
+        editor.updatePhotos(away)
+        editor.save()
+        await { editor.uiState.value.isSaved || editor.uiState.value.error != null }
+        assertNull(editor.uiState.value.error)
+
+        val reopened = open(id, SavedStateHandle())
+        assertEquals(home, reopened.uiState.value.photos)
+        reopened.visit(2)
+        assertEquals(away, reopened.uiState.value.photos)
+        assertTrue(reopened.uiState.value.branches.isEmpty())
+        reopened.visit(1)
+        assertEquals(home, reopened.uiState.value.photos)
+    }
 }

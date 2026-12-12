@@ -91,6 +91,27 @@ class Audit333PurchasesTest {
         return vm
     }
 
+    @Test fun pickerOnlyMarksTheResolvedCityVariantAsSelected() {
+        val variants=ProductVariantsRepository(db)
+        val preferred=runBlocking {
+            val id=variants.create(productId,"Малосольный")
+            variants.configureCity(productId,1,listOf(id to true,productId to true))
+            id
+        }
+        val vm=picker()
+        val pending=runBlocking {
+            ProductEditorTransactions.mutex.lock()
+            try {
+                vm.selectProduct(vm.uiState.value.searchResults.single())
+                vm.uiState.value
+            } finally { ProductEditorTransactions.mutex.unlock() }
+        }
+        await{!vm.uiState.value.isLoading}
+        assertEquals(preferred,vm.uiState.value.selectedProduct!!.id)
+        assertTrue(pending.isLoading)
+        assertNull("A provisional card must not show as selected",pending.selectedProduct)
+    }
+
     @Test fun switchingFromCatalogueToNewPurchaseDoesNotCopyUnrelatedCardDefaults() {
         val vm=picker()
         vm.selectProduct(vm.uiState.value.searchResults.single())
