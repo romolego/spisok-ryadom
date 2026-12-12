@@ -1,0 +1,6 @@
+allprojects { tasks.withType(Test).configureEach {
+ include '**/QuickAdd241UiTest.class', '**/Refine160UiTest.class', '**/QuickAdd241DataTest.class', '**/AddPicker332UiTest.class', '**/AddPicker332DataTest.class', '**/Refine160DataTest.class'
+ jvmArgs '-XX:TieredStopAtLevel=1'
+ testLogging { exceptionFormat='full' }
+ afterSuite { d,r -> if(d.className!=null) println('AUDIT333 '+d.className+' tests='+r.testCount+' failed='+r.failedTestCount) }
+} }

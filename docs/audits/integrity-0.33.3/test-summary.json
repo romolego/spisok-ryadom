@@ -1,0 +1,1467 @@
+{
+  "classes": 162,
+  "tests": 1871,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "name": "com.spisokryadom.app.AddPicker332DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.01",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AddPicker332UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.631",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ArchitectureDataTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "13.478",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ArchitectureMigrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.549",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ArchitecturePolicyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.462",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ArchitectureUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "42.567",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit121ActiveEditorTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "27.975",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit121DomainTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "40.411",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit121StorageTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.968",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit121SynchronizationTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.126",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit121UiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "38.737",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151BackupTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.383",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151CrosscutTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "13.655",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151DomainTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.496",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151MoneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.028",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151ShareTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.411",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151TransferTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.153",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit151UiTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "34.605",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit201DataTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.089",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit201UiTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.579",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270DataTest",
+      "tests": "32",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.588",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270FlowsUiTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "42.373",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270SessionTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.947",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270StoreSessionsTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "13.45",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270StoresUiTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "26.837",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit270UiTest",
+      "tests": "22",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "28.35",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit291BackupTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.27",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit291CompatibilityTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.004",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311BackupTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.093",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311CardUiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "70.12",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311DefaultsTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.317",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311InputDataTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.185",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311InputUiTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.331",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311RecoveryTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.43",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit311WidgetTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.036",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331BackupValuesTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.726",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331BulkTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.112",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331LegacyDraftTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.424",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331ListPrivacyTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.525",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331MotionTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.528",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331PhotoActivityTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "35.23",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331PhotoUiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "31.338",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331SavedPhotoTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "13.637",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331SelectionUiTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "31.66",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331SettingsUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "59.066",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit331ShareHelpUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "34.456",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333CardsShopPhotoTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.638",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333CardsVariantTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.081",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333PurchasesTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.583",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333StorageDefaultsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "23.803",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333StorageLegacyTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.598",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333StoragePhotosTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.187",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333WidgetBulkTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.138",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Audit333WidgetPrivacyTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "14.015",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AuditDomain071Test",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.707",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AuditIntegrity071Test",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.809",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AuditStorage071Test",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.255",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AuditUi071Test",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.376",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.AuditUiNavigation071Test",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "27.608",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.BranchMigrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.734",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.CardDraftTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.908",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.CatalogUiTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "30.929",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.DatabaseSmokeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.073",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.DraftDepartmentTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.736",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Favorites200DataTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "27.318",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Favorites200SettingsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "37.756",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Favorites200UiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.861",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.FuzzySearchRegressionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.644",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalImportFileTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.276",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalListIntegrationTest",
+      "tests": "34",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.13",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalListStorageTest",
+      "tests": "38",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.281",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalListsUiTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "47.203",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalListTransferTest",
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.225",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalListWidgetTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.436",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.GoalMessageDraftsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.131",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentDataAuditTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.007",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentDomainAuditTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "6.136",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentInlineFocusAuditTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.834",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentShopPickerAuditTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "35.556",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentUiAuditTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "52.282",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.IndependentUnitMigrationAuditTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.067",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.InlineStoreEditingTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "31.509",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.MarketDataTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.86",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.MarketUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "65.11",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.MigrationRegressionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.508",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.OrderMotionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.286",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.PhotoStoreTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.594",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductCard190DataTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.455",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductCard190LandscapeTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.219",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductCard190UiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "49.397",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductFlowUiTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "38.54",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductInput300DataTest",
+      "tests": "30",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "28.506",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductInput300EditorTest",
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.064",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductInput300MigrationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.773",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductInput300UiTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "51.079",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductSessions270DataTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.303",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductSessions270UiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "55.239",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductVariants290DataTest",
+      "tests": "34",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.799",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductVariants290FlowsUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.825",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ProductVariants290UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.866",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.PurchasePlacesUiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "37.374",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.QuickAdd241DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.765",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.QuickAdd241UiTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "40.221",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine080DataTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.038",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine080UiTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.017",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine090DataTest",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "23.277",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine090UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.213",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine100DataTest",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.31",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine100UiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "40.134",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine110DataTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.532",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine110UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "65.28",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine120DataTest",
+      "tests": "28",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "29.101",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine120UiTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "49.189",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine130DataTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.701",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine130UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.45",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine140DataTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.445",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine140UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "36.984",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine160DataTest",
+      "tests": "34",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.174",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine160UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.882",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine170DataTest",
+      "tests": "42",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "22.911",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Refine170UiTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "56.904",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.RefinementDataTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "8.326",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.RefinementUiTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "43.657",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Reliability291ProductCardTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.569",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Reliability291ScenariosDataTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.936",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Reliability291SettingsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "24.372",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.RepositoryRegressionTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.692",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Reset210NavigationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "28.23",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.SearchTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.206",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Settings210DataTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.912",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Settings210UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "39.726",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Settings280ComponentsUiTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "26.944",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Settings280UiTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "47.847",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.SettingsCities280DataTest",
+      "tests": "36",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.429",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ShoppingRepresentationsTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.356",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ShoppingUiFlowTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "30.485",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.ShoppingWorkflowUiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.737",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.StoreCard180DataTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "21.721",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.StoreCard180UiTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "50.417",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.StorePlaces242DataTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.369",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.StorePlaces242LayoutTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "41.18",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.StorePlaces242UiTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "56.033",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Stores220DataTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.334",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Stores220UiTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "32.597",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Templates240DataTest",
+      "tests": "32",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.093",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Templates240LandscapeUiTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.266",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Templates240UiTest",
+      "tests": "18",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "46.858",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.UnifiedLists250DataTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.402",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.UnifiedLists250UiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "43.773",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Usability320DataTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "18.784",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Usability320UiTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "42.894",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.UxLayoutTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "48.062",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Venues230DataTest",
+      "tests": "32",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.983",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Venues230UiTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "44.38",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Venues242DataTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "23.197",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Widget260DataTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "32.8",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Widget260UiTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "56.214",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Widget310CardUiTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "62.828",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Widget310DataTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "25.053",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.Widget310UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "31.132",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.WidgetQueue330DataTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "16.494",
+      "failed": []
+    },
+    {
+      "name": "com.spisokryadom.app.WidgetQueue330UiTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "47.563",
+      "failed": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "baseline": "7a19c697ac380258ee6f4a5b2cd94c841fb69499",
+  "testedCommit": "d27b61c91941b7f4f459904f9f41a307c6651dd2",
+  "fullCommit": "cdcd63fd83a588c545d1ae9bb448fb5dddbff575",
+  "sourceFiles": 419,
+  "productionUnchanged": true,
+  "changedTestFiles": [
+    "app/src/test/java/com/spisokryadom/app/QuickAdd241UiTest.kt",
+    "app/src/test/java/com/spisokryadom/app/Refine160UiTest.kt"
+  ],
+  "recheckedClasses": [
+    "com.spisokryadom.app.AddPicker332DataTest",
+    "com.spisokryadom.app.AddPicker332UiTest",
+    "com.spisokryadom.app.QuickAdd241DataTest",
+    "com.spisokryadom.app.QuickAdd241UiTest",
+    "com.spisokryadom.app.Refine160DataTest",
+    "com.spisokryadom.app.Refine160UiTest"
+  ],
+  "room": 30,
+  "fullBackup": 28,
+  "previousApkUnchanged": true,
+  "physicalAndroidTested": false,
+  "githubPublished": false,
+  "newTests": {
+    "classes": 8,
+    "tests": 66,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

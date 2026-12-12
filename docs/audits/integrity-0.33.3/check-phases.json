@@ -1,0 +1,189 @@
+{
+  "baseline": {
+    "executed": false,
+    "classes": 0,
+    "tests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reason": "Test task did not execute; ignore any previous JUnit files",
+    "failedCases": {}
+  },
+  "control": {
+    "classes": 6,
+    "tests": 52,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "AddPicker332UiTest": [
+        "selectedCardSaveKeepsQuantityAndDoesNotAddUntilConfirmed"
+      ]
+    }
+  },
+  "red": {
+    "classes": 8,
+    "tests": 48,
+    "failures": 44,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "Audit333CardsShopPhotoTest": [
+        "newCityOfExistingShopRecoversItsOwnDraftWithoutChangingSavedGallery[28]",
+        "newShopKeepsEachCityGalleryAfterRecreation[28]",
+        "newCityOfExistingShopRecoversItsOwnDraftWithoutChangingSavedGallery",
+        "newShopKeepsEachCityGalleryAfterRecreation"
+      ],
+      "Audit333CardsVariantTest": [
+        "revisitingVariantWithoutDepartmentCannotBorrowItsSiblingsGroup[28]",
+        "revisitingVariantWithoutDepartmentCannotBorrowItsSiblingsGroup"
+      ],
+      "Audit333PurchasesTest": [
+        "switchingFromCatalogueToNewPurchaseDoesNotCopyUnrelatedCardDefaults[28]",
+        "minusInBasketCanReachMinimumThenRemove[28]",
+        "minusInListCanReachMinimumAndKeepsLastUnit[28]",
+        "deselectingCandidateRestoresManuallyEnteredDraftForSameQuery[28]",
+        "minusInPickerOnlyChangesTheTargetList[28]",
+        "switchingFromCatalogueToNewPurchaseDoesNotCopyUnrelatedCardDefaults",
+        "minusInBasketCanReachMinimumThenRemove",
+        "minusInListCanReachMinimumAndKeepsLastUnit",
+        "deselectingCandidateRestoresManuallyEnteredDraftForSameQuery",
+        "minusInPickerOnlyChangesTheTargetList"
+      ],
+      "Audit333StorageDefaultsTest": [
+        "renameDoesNotEnableFillingMissingValues[28]",
+        "deletionDoesNotEnableFillingMissingValues[28]",
+        "renameDoesNotEnableFillingMissingValues",
+        "deletionDoesNotEnableFillingMissingValues"
+      ],
+      "Audit333StorageLegacyTest": [
+        "legacyQuantitiesFollowRoomMigrationAndAllowTheNextFullBackup[28]",
+        "legacyQuantitiesFollowRoomMigrationAndAllowTheNextFullBackup"
+      ],
+      "Audit333StoragePhotosTest": [
+        "secondMissingShopPhotoRemainsEditableAfterFullBackup[28]",
+        "existingShopWithLegacyMissingPlaceholdersCanEditSecondCaption[28]",
+        "secondMissingShopPhotoRemainsEditableAfterFullBackup",
+        "existingShopWithLegacyMissingPlaceholdersCanEditSecondCaption"
+      ],
+      "Audit333WidgetBulkTest": [
+        "changingCityPreservesManualEditsAndDoesNotReviveRemovedRows[28]",
+        "disabledChoiceIsNotOfferedAgainAfterQueueReopensInSameCity[28]",
+        "decrementToMinimumStillAllowsConfirmAndCommitsOnlyOnce[28]",
+        "decimalMinusAndPlusKeepTheDisplayedQuantityExact[28]",
+        "changingCityPreservesManualEditsAndDoesNotReviveRemovedRows",
+        "disabledChoiceIsNotOfferedAgainAfterQueueReopensInSameCity",
+        "decrementToMinimumStillAllowsConfirmAndCommitsOnlyOnce",
+        "decimalMinusAndPlusKeepTheDisplayedQuantityExact"
+      ],
+      "Audit333WidgetPrivacyTest": [
+        "returningMixedListSelectionDoesNotRevealConcealedPendingPurchase[28]",
+        "repeatedBuyCannotOverrideLaterManualDisclosure[28]",
+        "buyingMixedSelectionLeavesAlreadyBoughtRowsAsDisplayed[28]",
+        "repeatedReturnCannotOverrideLaterManualConcealment[28]",
+        "returningMixedBasketSelectionDoesNotRevealConcealedPendingPurchase[28]",
+        "returningMixedListSelectionDoesNotRevealConcealedPendingPurchase",
+        "repeatedBuyCannotOverrideLaterManualDisclosure",
+        "buyingMixedSelectionLeavesAlreadyBoughtRowsAsDisplayed",
+        "repeatedReturnCannotOverrideLaterManualConcealment",
+        "returningMixedBasketSelectionDoesNotRevealConcealedPendingPurchase"
+      ]
+    }
+  },
+  "extra": {
+    "classes": 2,
+    "tests": 18,
+    "failures": 18,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "Audit333CardsShopPhotoTest": [
+        "newCityOfExistingShopRecoversItsOwnDraftWithoutChangingSavedGallery[28]",
+        "newCityWithOnlyPhotosSurvivesSavingAndReopeningTheShop[28]",
+        "newShopKeepsEachCityGalleryAfterRecreation[28]",
+        "newCityOfExistingShopRecoversItsOwnDraftWithoutChangingSavedGallery",
+        "newCityWithOnlyPhotosSurvivesSavingAndReopeningTheShop",
+        "newShopKeepsEachCityGalleryAfterRecreation"
+      ],
+      "Audit333PurchasesTest": [
+        "pickerOnlyMarksTheResolvedCityVariantAsSelected[28]",
+        "switchingFromCatalogueToNewPurchaseDoesNotCopyUnrelatedCardDefaults[28]",
+        "minusInBasketCanReachMinimumThenRemove[28]",
+        "minusInListCanReachMinimumAndKeepsLastUnit[28]",
+        "deselectingCandidateRestoresManuallyEnteredDraftForSameQuery[28]",
+        "minusInPickerOnlyChangesTheTargetList[28]",
+        "pickerOnlyMarksTheResolvedCityVariantAsSelected",
+        "switchingFromCatalogueToNewPurchaseDoesNotCopyUnrelatedCardDefaults",
+        "minusInBasketCanReachMinimumThenRemove",
+        "minusInListCanReachMinimumAndKeepsLastUnit",
+        "deselectingCandidateRestoresManuallyEnteredDraftForSameQuery",
+        "minusInPickerOnlyChangesTheTargetList"
+      ]
+    }
+  },
+  "focused": {
+    "classes": 10,
+    "tests": 74,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "Audit333CardsShopPhotoTest": [
+        "saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity[28]",
+        "saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity"
+      ]
+    }
+  },
+  "bounds": {
+    "classes": 3,
+    "tests": 28,
+    "failures": 14,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "Audit333CardsShopPhotoTest": [
+        "saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity[28]",
+        "saveAfterRecreationRetainsEditsToAnExistingCityAndItsAddress[28]",
+        "saveAfterRecreationKeepsEditedGalleryEvenBeforeRevisitingOtherCity",
+        "saveAfterRecreationRetainsEditsToAnExistingCityAndItsAddress"
+      ],
+      "Audit333StorageDefaultsTest": [
+        "oversizedRenameDoesNotBreakBackupOrChangeTheOldUnit[28]",
+        "oversizedSelectionDoesNotBreakBackupOrChangeDefault[28]",
+        "oversizedRenameDoesNotBreakBackupOrChangeTheOldUnit",
+        "oversizedSelectionDoesNotBreakBackupOrChangeDefault"
+      ],
+      "Audit333StorageLegacyTest": [
+        "invalidLegacyPurchaseBackgroundCannotBlockFutureBackups[28]",
+        "invalidLegacyShopColourCannotBlockFutureBackups[28]",
+        "invalidLegacyPurchaseTypeCannotBlockFutureBackups[28]",
+        "invalidLegacyPurchaseBackgroundCannotBlockFutureBackups",
+        "invalidLegacyShopColourCannotBlockFutureBackups",
+        "invalidLegacyPurchaseTypeCannotBlockFutureBackups"
+      ]
+    }
+  },
+  "full": {
+    "classes": 162,
+    "tests": 1871,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {
+      "QuickAdd241UiTest": [
+        "newPurchaseOffersUnitsWithoutErasingTheTypedValue[28]"
+      ],
+      "Refine160UiTest": [
+        "severalCommonShopsRequireExplicitChoiceAndThenEnableApply[28]"
+      ]
+    }
+  },
+  "confirm": {
+    "classes": 6,
+    "tests": 82,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": {}
+  }
+}

@@ -1,3 +1,7 @@
+Уточнение 0.33.3 — [68](68_INTEGRITY_333.md). AddToListViewModel хранит ввод до выбора. BulkProductViewModel сверяет очередь с доступными в городе товарами. Quantities.add выполняет десятичный шаг. BatchRepository и ShoppingListRepository учитывают прежний статус. Фото в ShopCardViewModel разделены по владельцу, ShopPhotos различает заглушки. Проверка старого импорта в BackupManager согласована с ZIP.
+
+<!-- audit333-end -->
+
 Уточнение0.33.2 —[67](67_ADD_PICKER_332.md). AddToListViewModel завершает quickAdd при непустом searchQuery через прежний addedMessage; пустой запрос сохраняет browseMessage. Selected ID/city переключают существующий observeOptions без сброса quantity/unit. NavGraph.previewProduct отделяет возврат просмотренной карточки от focusProductId новой; AddToListScreen открывает реальные Product ID, в том числе AddedListItem.productId. Room30/ZIP28 и архитектура прежние.
 
 <!-- picker332-end -->
